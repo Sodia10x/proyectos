@@ -1,0 +1,2668 @@
+{
+ "c01_login": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 5,
+    "ej": [
+     ".ph-h > .small |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-id=\"T01\"] > .av |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-id=\"T02\"] > .av |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [],
+  "h": 1531
+ },
+ "c02_pin": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ej": [
+     ".ph-h > .small |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [],
+  "h": 1583
+ },
+ "c03_home": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:Planeación",
+   "12px:En ejecución"
+  ],
+  "h": 1524
+ },
+ "c04_obra": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 3,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Mis obras",
+    "w": 101,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Agregar ítems · hasta 12:15 a.",
+    "w": 241,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "11 ítems",
+    "w": 336,
+    "h": 21,
+    "tag": "SUMMARY"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:Esperando aprobación del ",
+   "11px:Pedido",
+   "11px:Aprobado",
+   "11px:Cotizado",
+   "11px:En camino",
+   "11px:Recibido"
+  ],
+  "h": 1854
+ },
+ "c05_montar": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 7,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Volver",
+    "w": 78,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Tablero monofásico 12 ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Breaker enchufable 1x2",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Breaker enchufable 2x3",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cable THHN/THWN-2 No. ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cable THHN/THWN-2 No. ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Tubería EMT 3/4\" x 3 m",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Curva EMT 3/4\"",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Conector EMT 3/4\"",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Terminal de ojo para c",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Barraje de tierra 12 p",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Marquillas para circui",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Amarres plásticos 20 c",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cinta aislante (rollo)",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Chazos y tornillos 1/4",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:se suele olvidar"
+  ],
+  "h": 3207
+ },
+ "c06_nuevo_item": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 8,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Volver",
+    "w": 78,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Tablero monofásico 12 ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Breaker enchufable 1x2",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Breaker enchufable 2x3",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cable THHN/THWN-2 No. ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cable THHN/THWN-2 No. ",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Tubería EMT 3/4\" x 3 m",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Curva EMT 3/4\"",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Conector EMT 3/4\"",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Terminal de ojo para c",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Barraje de tierra 12 p",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Marquillas para circui",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Amarres plásticos 20 c",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Cinta aislante (rollo)",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Incluir Chazos y tornillos 1/4",
+    "w": 22,
+    "h": 22,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Cantidad",
+    "w": 78,
+    "h": 38,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 30,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "No, es un ítem nuevo",
+    "w": 168,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cancelar",
+    "w": 86,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:se suele olvidar"
+  ],
+  "h": 3523
+ },
+ "c07_visita": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Volver",
+    "w": 78,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [],
+  "h": 1684
+ },
+ "c08_cierre": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Volver",
+    "w": 78,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "checkbox",
+    "w": 24,
+    "h": 24,
+    "tag": "INPUT:checkbox"
+   },
+   {
+    "t": "Quitar",
+    "w": 36,
+    "h": 44,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Quitar",
+    "w": 36,
+    "h": 44,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Quitar",
+    "w": 36,
+    "h": 44,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "+ Otro breaker",
+    "w": 123,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Borrar firma",
+    "w": 107,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [],
+  "h": 2581
+ },
+ "c10_sin_senal": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 3,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular que volvió la señal",
+    "w": 196,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Mis obras",
+    "w": 101,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "7 ítems",
+    "w": 336,
+    "h": 21,
+    "tag": "SUMMARY"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Cerrar",
+    "w": 25,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:Recibido en obra",
+   "11px:Pedido",
+   "11px:Aprobado",
+   "11px:Cotizado",
+   "11px:En camino",
+   "11px:Recibido"
+  ],
+  "h": 1888
+ },
+ "c11_devuelto": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular que volvió la señal",
+    "w": 196,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Mis obras",
+    "w": 101,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "10 ítems",
+    "w": 336,
+    "h": 21,
+    "tag": "SUMMARY"
+   },
+   {
+    "t": "Corregir y reenviar",
+    "w": 153,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "1 ítems",
+    "w": 336,
+    "h": 21,
+    "tag": "SUMMARY"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Cerrar",
+    "w": 25,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:Aprobado · listo para com",
+   "11px:Pedido",
+   "11px:Aprobado",
+   "11px:Cotizado",
+   "11px:En camino",
+   "11px:Recibido",
+   "12px:Devuelto: hay que corregi"
+  ],
+  "h": 2082
+ },
+ "c12_dark_home": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:Planeación",
+   "12px:En ejecución"
+  ],
+  "h": 1524
+ },
+ "c13_dark_obra": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 3,
+    "ej": [
+     "button[data-a=\"salir\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".signal > .pill |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "button[data-a=\"senal\"] |   Element has insufficient color contrast of 3.23 (foreground color: #ffffff, background color: #5a9f4a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Oficina",
+    "w": 98,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Salir",
+    "w": 49,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Simular sin señal",
+    "w": 131,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "‹ Mis obras",
+    "w": 101,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Agregar ítems · hasta 12:15 a.",
+    "w": 241,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "11 ítems",
+    "w": 336,
+    "h": 21,
+    "tag": "SUMMARY"
+   },
+   {
+    "t": "Abrir el Google Sheet base",
+    "w": 165,
+    "h": 16,
+    "tag": "A"
+   },
+   {
+    "t": "Carpeta de fotos",
+    "w": 103,
+    "h": 16,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:Esperando aprobación del ",
+   "11px:Pedido",
+   "11px:Aprobado",
+   "11px:Cotizado",
+   "11px:En camino",
+   "11px:Recibido"
+  ],
+  "h": 1854
+ },
+ "o01_ingeniero": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 5,
+    "ej": [
+     ".tag.a |   Element has insufficient color contrast of 4.44 (foreground color: #a35f00, background color: #fdf0d9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E15:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E14:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "help": "Table header text should not be empty",
+    "n": 1,
+    "ej": [
+     "th:nth-child(6) |   Element does not have text that is visible to screen readers"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar todas",
+    "w": 114,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tablero trifásico ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tubería EMT 3/4\" x",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Curva EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Conector EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Amarres plásticos ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cinta aislante (ro",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Chazos y tornillos",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:3 sugerencias",
+   "12px:Técnico ajustando hasta 1"
+  ],
+  "h": 1731
+ },
+ "o02_almacen": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ej": [
+     ".a |   Element has insufficient color contrast of 4.44 (foreground color: #a35f00, background color: #fdf0d9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "n": 1,
+    "ej": [
+     ".col:nth-child(1) > h4 |   Heading order invalid"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:$9.914.000",
+   "12px:1/2 cotizaciones",
+   "12px:$7.781.000",
+   "12px:2/2 cotizaciones",
+   "12px:$4.591.200",
+   "12px:Urgente",
+   "12px:Adicional",
+   "12px:$21.600",
+   "12px:$2.245.000",
+   "12px:$1.501.500"
+  ],
+  "h": 1567
+ },
+ "o03_coordinacion": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ej": [
+     ".pri |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:Solo en la app",
+   "12px:completo"
+  ],
+  "h": 1002
+ },
+ "o04_gerencia": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:alerta",
+   "12px:0",
+   "12px:3",
+   "12px:6",
+   "12px:23 de oct",
+   "12px:30 de oct",
+   "12px:6 de nov",
+   "12px:13 de nov",
+   "12px:20 de nov",
+   "12px:esta sem."
+  ],
+  "h": 1120
+ },
+ "o05_catalogo": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Unir con este",
+    "w": 115,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Unir con este",
+    "w": 115,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Unir con este",
+    "w": 115,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Validar como ítem nuevo",
+    "w": 191,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Todas",
+    "w": 66,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Eléctrico",
+    "w": 84,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Canalización",
+    "w": 111,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Consumibles",
+    "w": 112,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "CCTV",
+    "w": 65,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Redes",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Energía regulada",
+    "w": 137,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Control de acceso",
+    "w": 147,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Alarmas",
+    "w": 80,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2"
+  ],
+  "h": 3067
+ },
+ "o06_tablet_ingeniero": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 2,
+    "ej": [
+     ".tag.a |   Element has insufficient color contrast of 4.44 (foreground color: #a35f00, background color: #fdf0d9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     "#eq-ap |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "help": "Table header text should not be empty",
+    "n": 1,
+    "ej": [
+     "th:nth-child(6) |   Element does not have text that is visible to screen readers"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 768,
+  "vw": 768,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Aplicar",
+    "w": 51,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 60,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 51,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 60,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 51,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 60,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar todas",
+    "w": 114,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tablero trifásico ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tubería EMT 3/4\" x",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Curva EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Conector EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Amarres plásticos ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cinta aislante (ro",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Chazos y tornillos",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:3 sugerencias",
+   "12px:Técnico ajustando hasta 1"
+  ],
+  "h": 2401
+ },
+ "o07_movil_ingeniero": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 5,
+    "ej": [
+     ".tag.a |   Element has insufficient color contrast of 4.44 (foreground color: #a35f00, background color: #fdf0d9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E15:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E14:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "help": "Table header text should not be empty",
+    "n": 1,
+    "ej": [
+     "th:nth-child(6) |   Element does not have text that is visible to screen readers"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Aplicar",
+    "w": 37,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 41,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 37,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 41,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 37,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 41,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar todas",
+    "w": 114,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tablero trifásico ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tubería EMT 3/4\" x",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Curva EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Conector EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Amarres plásticos ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cinta aislante (ro",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Chazos y tornillos",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:3 sugerencias",
+   "12px:Técnico ajustando hasta 1"
+  ],
+  "h": 2827
+ },
+ "o08_movil_almacen": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ej": [
+     ".a |   Element has insufficient color contrast of 4.44 (foreground color: #a35f00, background color: #fdf0d9, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "n": 1,
+    "ej": [
+     ".col:nth-child(1) > h4 |   Heading order invalid"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 390,
+  "vw": 390,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:$9.914.000",
+   "12px:1/2 cotizaciones",
+   "12px:$7.781.000",
+   "12px:2/2 cotizaciones",
+   "12px:$4.591.200",
+   "12px:Urgente",
+   "12px:Adicional",
+   "12px:$21.600",
+   "12px:$2.245.000",
+   "12px:$1.501.500"
+  ],
+  "h": 2773
+ },
+ "o09_dark_gerencia": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 1,
+    "ej": [
+     ".blue |   Element has insufficient color contrast of 2.31 (foreground color: #ffffff, background color: #74aef0, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:alerta",
+   "12px:0",
+   "12px:3",
+   "12px:6",
+   "12px:23 de oct",
+   "12px:30 de oct",
+   "12px:6 de nov",
+   "12px:13 de nov",
+   "12px:20 de nov",
+   "12px:esta sem."
+  ],
+  "h": 1120
+ },
+ "o10_dark_ingeniero": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "n": 4,
+    "ej": [
+     ".pri[data-k=\"agregar:E15:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E14:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+     ".pri[data-k=\"agregar:E16:\"][data-a=\"i-sug\"] |   Element has insufficient color contrast of 4.11 (foreground color: #ffffff, background color: #3d8e2a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   },
+   {
+    "id": "empty-table-header",
+    "impact": "minor",
+    "help": "Table header text should not be empty",
+    "n": 1,
+    "ej": [
+     "th:nth-child(6) |   Element does not have text that is visible to screen readers"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "help": "All page content should be contained by landmarks",
+    "n": 1,
+    "ej": [
+     "#note |   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "sw": 1280,
+  "vw": 1280,
+  "small": [
+   {
+    "t": "Ir a Campo · técnico",
+    "w": 160,
+    "h": 36,
+    "tag": "A"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar",
+    "w": 67,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Descartar",
+    "w": 82,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Aplicar todas",
+    "w": 114,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tablero trifásico ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Breaker enchufable",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cable THHN/THWN-2 ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Tubería EMT 3/4\" x",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Curva EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Conector EMT 3/4\"",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Amarres plásticos ",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Cinta aislante (ro",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   },
+   {
+    "t": "Cantidad de Chazos y tornillos",
+    "w": 84,
+    "h": 36,
+    "tag": "INPUT:number"
+   },
+   {
+    "t": "Quitar",
+    "w": 35,
+    "h": 36,
+    "tag": "BUTTON:submit"
+   }
+  ],
+  "tiny": [
+   "12px:1",
+   "12px:2",
+   "12px:3 sugerencias",
+   "12px:Técnico ajustando hasta 1"
+  ],
+  "h": 1731
+ }
+}
