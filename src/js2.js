@@ -14,13 +14,14 @@ function stepsHtml(r){const i=paso(r);return `<div class="steps">${PASOS.map((_,
 const PRUEBA_IMG='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function imgTag(x,alt,cls){ if(!x) return ''; if(typeof x==='string') x={thumb:x};
   if(/^data:image\//.test(x.thumb||'')) return `<img src="${esc(x.thumb)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''}>`;
-  if(x.id) return `<img src="${IMG[x.id]?esc(IMG[x.id]):PRUEBA_IMG}" data-gid="${esc(x.id)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''} style="background:var(--surf2)">`;
+  const gid=x.id||(x.n?'n:'+x.n:''); if(gid) return `<img src="${IMG[gid]?esc(IMG[gid]):PRUEBA_IMG}" data-gid="${esc(gid)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''} style="background:var(--surf2)">`;
   return ''; }
 function fotosHtml(f){ return (f&&f.length)?`<div class="thumbs">${f.map((x,i)=>`<figure>${imgTag(x,'Foto '+(i+1)+' de la obra')}</figure>`).join('')}</div>`:''; }
 
 /* ---- armazón: encabezado, contenido y barra inferior ---- */
 function vCampo(){ return campoShell(); } // misma app en el artefacto y en campo.html: sin celular dibujado
-function hdr(titulo,atras){ const nc=COLA.length, on=enLinea();
+const colaReal=()=>COLA.filter(o=>!(o.espera>Date.now()));
+function hdr(titulo,atras){ const nc=colaReal().length, on=enLinea();
   return `<header class="ch"><div class="chr">${atras?`<button class="ib" data-a="${atras}" aria-label="Volver">${ICO.atras}</button>`:`<span class="lg"><img src="${LOGO_SRC}" alt="SODIA"></span>`}
   <h1>${esc(titulo)}</h1>${(!on||nc)?`<span class="net ${on?'':'off'}">${on?'':'Sin señal'}${!on&&nc?' · ':''}${nc?`${nc} por enviar`:''}</span>`:''}
   ${UI.tec||CUENTA?`<button class="ib" data-a="salir">Salir</button>`:''}</div></header>`; }
@@ -55,7 +56,7 @@ function login(){
 }
 
 /* ---- pantallas ---- */
-function bannerCola(){ const nc=COLA.length; if(!nc) return '';
+function bannerCola(){ const nc=colaReal().length; if(!nc) return '';
   const nf=COLA.reduce((s,o)=>s+((o.fotos||[]).filter(f=>!f.hecha).length),0);
   return `<div class="alert ${enLinea()?'a':'r'}">${nc} envío${nc>1?'s':''}${nf?` y ${nf} foto${nf>1?'s':''}`:''} por subir.${enLinea()?' <button class="btn sm" data-a="cola">Enviar ahora</button>':' Se envían solos cuando vuelva la señal.'}</div>`; }
 function cHome(){
@@ -94,7 +95,7 @@ function cObra(){
   <div class="acts3"><button class="big" data-a="c-pedir" ${cerr?'disabled':''}>${ICO.caja}Pedir material</button><button class="big" data-a="c-visita" ${cerr?'disabled':''}>${ICO.cam}Reportar visita</button><button class="big" data-a="c-cierre" ${cerr?'disabled':''}>${ICO.ok}Cerrar obra</button></div>
   ${cerr?`<div class="alert ${p.estado==='cerrado'?'g':'a'}">${p.estado==='cerrado'?'Obra cerrada por coordinación.':'Cierre enviado. Coordinación lo está revisando.'}</div>`:''}
   <div class="obra-cols"><section><div class="sec">Pedidos de material</div>${rs.length?rs.map(reqCampo).join(''):'<div class="empty">Todavía no hay pedidos.</div>'}</section>
-  <section><div class="sec">Visitas</div>${vs.length?vs.map(v=>`<div class="req"><b>${fecha(v.fecha)} · ${esc(v.avance)} %</b> <span class="small muted">${esc(v.tecnico)}${v._cola?' · por enviar':''}</span><div>${esc(v.nota)}</div>${fotosHtml(v.fotos)}</div>`).join(''):'<div class="empty">Sin visitas reportadas.</div>'}</section></div>`;
+  <section><div class="sec">Visitas</div>${vs.length?vs.map(v=>`<div class="req"><b>${fecha(v.fecha)} · ${esc(v.avance)} %</b> <span class="small muted">${esc(v.tecnico)}${v._cola?' · por enviar':''}</span><div>${esc(v.nota)}</div>${v.pendientes?`<div class="small"><b>Pendiente:</b> ${esc(v.pendientes)}</div>`:''}${v.novedades?`<div class="small"><b>Novedades:</b> ${esc(v.novedades)}</div>`:''}${fotosHtml(v.fotos)}${v._cola?'':`<button class="btn sm" style="margin-top:8px" data-a="v-informe" data-id="${esc(v.id)}">Ver informe</button>`}</div>`).join(''):'<div class="empty">Sin visitas reportadas.</div>'}</section></div>`;
 }
 
 /* ---- formulario de montaje / pedido ---- */
@@ -177,6 +178,9 @@ function cVisita(){ const f=UI.cf, p=get('proyectos')[f.pid];
   return `<div class="titulo" style="font-size:26px">${esc(p.nombre)}</div>
   <div class="fld" style="margin-top:12px"><label class="f" for="v-av">Avance de la obra: <b id="v-avt">${f.avance} %</b></label><input id="v-av" type="range" min="0" max="100" step="5" data-fv="avance" value="${f.avance}" style="padding:0"></div>
   <div class="fld"><label class="f" for="v-nota">Qué se hizo hoy</label><textarea id="v-nota" data-fv="nota" placeholder="Ej.: canaleta instalada en el 60 % del recorrido">${esc(f.nota)}</textarea></div>
+  <div class="fld"><label class="f" for="v-pend">Pendientes y próximos pasos</label><textarea id="v-pend" data-fv="pendientes" placeholder="Ej.: falta cablear el piso 2; volver el lunes">${esc(f.pendientes||'')}</textarea></div>
+  <div class="fld"><label class="f" for="v-nov">Novedades o problemas <span class="muted">(opcional)</span></label><textarea id="v-nov" data-fv="novedades" placeholder="Ej.: el cliente pidió mover un punto">${esc(f.novedades||'')}</textarea></div>
+  <p class="small muted" style="margin:0 0 4px">Al enviar se crea el <b>informe de visita en PDF</b> con estos datos y las fotos.</p>
   <div class="sec">Fotos</div>${fotoBtns()}<div id="faltas">${faltasHtml()}</div>`; }
 function cCierre(){ const f=UI.cf, p=get('proyectos')[f.pid];
   return `<div class="titulo" style="font-size:26px">${esc(p.nombre)}</div><div class="small muted">${esc(p.cliente)}</div>
@@ -218,6 +222,7 @@ let vaciando=false;
 async function vaciarCola(){
   if(vaciando||!enLinea()) return; vaciando=true; UI.busy='Enviando…'; pintar(true);
   try{ while(COLA.length){ const op=COLA[0];
+      if(op.espera>Date.now()){ setTimeout(vaciarCola,op.espera-Date.now()+50); break; }
       if(GRAPH_ON){ await subirAdjuntosGraph(op); save('sodia-cola',COLA); }
       else if(op.fotos&&op.fotos.length&&MCP){ for(const f of op.fotos){ if(f.drive||!f.full) continue;
           try{ const pl=await subirArchivo(f.titulo,DRIVE.evid,'image/jpeg',f.full.split(',')[1],false,'foto.jpg');
@@ -229,3 +234,45 @@ async function vaciarCola(){
   finally{ vaciando=false; UI.busy=''; pintar(true); }
 }
 const sinFull=fs=>(fs||[]).map(f=>({thumb:f.thumb}));
+
+/* ---- informe de visita en PDF ---- */
+let JSPDFP=null;
+function pdfLib(){ if(window.jspdf) return Promise.resolve(window.jspdf.jsPDF); if(JSPDFP) return JSPDFP;
+  JSPDFP=new Promise((ok,ko)=>{const fallo=()=>{JSPDFP=null;ko({message:'No cargó el generador de PDF (revisa la conexión).'});}, t=setTimeout(fallo,20000);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>{clearTimeout(t);ok(window.jspdf.jsPDF);};s.onerror=()=>{clearTimeout(t);fallo();};document.head.appendChild(s);}); return JSPDFP; }
+async function informeVisita(v,imgs){
+  const J=await pdfLib(), d=new J({unit:'mm',format:'a4'}), p=get('proyectos')[v.proyecto]||{}, W=210, M=16, A=W-2*M, verde=[47,122,34];
+  const f=new Date(v.fecha||Date.now()), cuando=f.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  d.setFillColor(...verde); d.rect(0,0,W,30,'F');
+  try{ d.setFillColor(255,255,255); d.roundedRect(M,7,46,16,2,2,'F'); d.addImage(LOGO_SRC,'PNG',M+2,8.5,42,13); }catch(e){}
+  d.setTextColor(255,255,255); d.setFont('helvetica','bold'); d.setFontSize(18); d.text('INFORME DE VISITA',W-M,16,{align:'right'});
+  d.setFont('helvetica','normal'); d.setFontSize(10); d.text(v.id+' · '+cuando,W-M,23,{align:'right'});
+  let y=40; d.setTextColor(31,36,44);
+  const fila=(k,val)=>{ d.setFont('helvetica','bold'); d.setFontSize(9.5); d.setTextColor(91,97,104); d.text(k,M,y); d.setFont('helvetica','normal'); d.setTextColor(31,36,44); d.setFontSize(10.5);
+    const l=d.splitTextToSize(String(val||'—'),A-38); d.text(l,M+38,y); y+=Math.max(6,l.length*5); };
+  fila('Proyecto',`${v.proyecto} · ${p.nombre||''}`); fila('Cliente',p.cliente); fila('Sitio',p.sitio); fila('Tipo de trabajo',p.tipo?tipoTxt(p):'');
+  fila('Técnico',v.tecnico); fila('Avance de la obra',`${num(v.avance)} %`);
+  d.setFillColor(230,243,223); d.rect(M+38,y-3,A-38,4,'F'); d.setFillColor(...verde); d.rect(M+38,y-3,(A-38)*Math.min(100,num(v.avance))/100,4,'F'); y+=8;
+  const nueva=h=>{ if(y+h>282){ d.addPage(); y=20; } };
+  const sec=(t,txt)=>{ if(!String(txt||'').trim()) return; nueva(16); d.setDrawColor(219,226,214); d.line(M,y,W-M,y); y+=7; d.setFont('helvetica','bold'); d.setFontSize(12); d.setTextColor(...verde); d.text(t,M,y); y+=6;
+    d.setFont('helvetica','normal'); d.setFontSize(10.5); d.setTextColor(31,36,44); d.splitTextToSize(String(txt),A).forEach(l=>{ nueva(6); d.text(l,M,y); y+=5.2; }); y+=3; };
+  sec('Qué se hizo',v.nota); sec('Pendientes y próximos pasos',v.pendientes); sec('Novedades o problemas',v.novedades);
+  const fotos=(imgs||[]).filter(Boolean);
+  if(fotos.length){ nueva(20); d.setDrawColor(219,226,214); d.line(M,y,W-M,y); y+=7; d.setFont('helvetica','bold'); d.setFontSize(12); d.setTextColor(...verde); d.text(`Fotos (${fotos.length})`,M,y); y+=5;
+    const cw=(A-6)/2; let col=0, alto=0;
+    for(const src of fotos){ let pr; try{ pr=d.getImageProperties(src); }catch(e){ continue; }
+      const h=Math.min(cw*pr.height/pr.width,95); if(col===0){ nueva(h+4); alto=0; }
+      const x=M+col*(cw+6), w=h*pr.width/pr.height; try{ d.addImage(src,src.startsWith('data:image/png')?'PNG':'JPEG',x+(cw-w)/2,y,w,h); }catch(e){}
+      alto=Math.max(alto,h); col++; if(col===2){ col=0; y+=alto+6; } }
+    if(col) y+=alto+6; }
+  else if((v.fotos||[]).length) sec('Fotos',`${v.fotos.length} foto(s) en la carpeta del proyecto en OneDrive.`);
+  const n=d.getNumberOfPages(); for(let i=1;i<=n;i++){ d.setPage(i); d.setFont('helvetica','normal'); d.setFontSize(8.5); d.setTextColor(138,143,150);
+    d.text(`SODIA · Soluciones de Ingeniería Aplicada · informe generado desde SODIA Campo`,M,290); d.text(`Página ${i} de ${n}`,W-M,290,{align:'right'}); }
+  return d.output('blob'); }
+async function verInforme(id){ const v=get('visitas')[id]; if(!v) return;
+  if(v.informe&&okUrl(v.informe.url)){ window.open(v.informe.url,'_blank','noopener'); return; }
+  UI.busy='Generando informe…'; pintar(true);
+  try{ const imgs=(v.fotos||[]).map(f=>f&&/^data:image\//.test(f.thumb||'')?f.thumb:(f&&IMG[f.id]&&/^data:image\//.test(IMG[f.id])?IMG[f.id]:null));
+    const blob=await informeVisita(v,imgs), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Informe de visita ${id}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
+  catch(e){ aviso((e&&e.message)||'No se pudo generar el informe.'); }
+  UI.busy=''; pintar(true); }

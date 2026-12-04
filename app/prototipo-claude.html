@@ -516,19 +516,11 @@ const GRAPH_ON=!!CFG;
 const GR='https://graph.microsoft.com/v1.0', SCOPES=['User.Read','Files.ReadWrite.All'];
 let MSAL=null, CUENTA=null, LIBRO=null;
 const IMG={}; // id de archivo en OneDrive → url de miniatura
-const GT={proyectos:'tProyectos',reqs:'tRequerimientos',visitas:'tVisitas',cierres:'tCierres',nuevos:'tNuevos'};
-const GCONF={catalogo:'tCatalogo',kits:'tKits',tipos:'tTipos',tecnicos:'tTecnicos',historial:'tHistorial'};
-const fLarga=t=>t?new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'';
-// Columnas legibles de cada tabla (por nombre de encabezado normalizado). La columna "Datos (no editar)" guarda el registro completo.
-const GFMT={
-  proyectos:{'id':d=>d.id,'nombre':d=>d.nombre,'cliente':d=>d.cliente,'tipo':d=>(TIPO[d.tipo]||{n:d.tipo}).n,'tamano':d=>d.tam,'sitio':d=>d.sitio,
-    'tecnicos':d=>(d.tecnicos||[]).map(tecNom).join(', '),'estado':d=>ETAPA[d.estado]||d.estado,'creado':d=>fLarga(d.creado)},
-  reqs:{'id':d=>d.id,'proyecto':d=>d.proyecto,'estado':d=>estadoReq(d)[0],'pedido por':d=>d.por,'creado':d=>fLarga(d.creado),'urgente':d=>d.urgente?'Sí':'',
-    'items':d=>(d.items||[]).length,'nota':d=>d.nota},
-  visitas:{'id':d=>d.id,'proyecto':d=>d.proyecto,'tecnico':d=>d.tecnico,'fecha':d=>fLarga(d.fecha),'avance':d=>d.avance,'nota':d=>d.nota,'fotos':d=>(d.fotos||[]).length},
-  cierres:{'id':d=>d.id,'proyecto':d=>d.proyecto,'tecnico':d=>d.tecnico,'fecha':d=>fLarga(d.fecha),'estado':d=>d.estado,'recibe':d=>d.recibe?`${d.recibe.nombre} – ${d.recibe.cargo}`:''},
-  nuevos:{'id':d=>d.id,'nombre':d=>d.n,'unidad':d=>d.u,'pedido por':d=>d.por,'proyecto':d=>d.proyecto,'estado':d=>d.estado}};
-const hnorm=s=>norm(s).replace(/[().]/g,'').trim();
+// Tablas del Excel = tablas de datos/sql/schema.sql (mismo nombre y columnas). Rápidas: cada 30 s; catálogo e historial: cada 10 min.
+const TB_RAP=['clientes','tecnicos','usuarios','proveedores','checklist_items','proyectos','proyecto_tecnicos','requerimientos','requerimiento_items','cotizaciones','despachos','recepciones','recepcion_faltantes','items_nuevos','visitas','cierres','cierre_checklist','cierre_breakers','evidencias','eventos'];
+const TB_LEN=['categorias','materiales','tipos_trabajo','kit_lineas','historial_obras','historial_items'];
+const APROB=['aprobado','despachado','incompleto','recibido'];
+const RAW={}; // tabla → {H:[columnas], rows:[{i, o:{columna:valor}}]}
 const celda=v=>{ if(v==null) return ''; if(typeof v==='number'||typeof v==='boolean') return v; const s=String(v); return /^[=+\-@]/.test(s)?"'"+s:s; };
 
 function cargarScript(src){ return new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>ko({message:'No cargó '+src}); document.head.appendChild(s); }); }
@@ -568,78 +560,180 @@ const WB=()=>`/drives/${CFG.driveId}/items/${CFG.workbookId}/workbook`;
 async function gBatch(reqs){ // hasta 20 lecturas en una sola llamada
   const j=await gfetch('/$batch',{method:'POST',body:{requests:reqs.map((u,i)=>({id:String(i),method:'GET',url:u}))}});
   const out=[]; (j.responses||[]).forEach(r=>{out[+r.id]=r;}); return out; }
-function filas(values){ // [[encabezados],...] → {H, rows:[{i, v}]}
-  const H=(values[0]||[]).map(hnorm); return {H,rows:values.slice(1).map((v,i)=>({i,v}))}; }
-function docsDe(values){ const {H,rows}=filas(values), ji=H.findIndex(h=>h.startsWith('datos')), ii=H.indexOf('id'), out={}, idx={};
-  rows.forEach(({i,v})=>{ const id=String(v[ii]??'').trim(); if(!id) return; let d=null; try{ d=JSON.parse(v[ji]); }catch(e){} if(!d||typeof d!=='object') return; d.id=d.id||id; out[id]=d; idx[id]=i; });
-  return {out,idx,H}; }
-function configDe(nom,values){ const {H,rows}=filas(values), col=k=>H.findIndex(h=>h.startsWith(hnorm(k))), R=rows.map(r=>r.v).filter(v=>v.some(c=>String(c).trim()!==''));
-  const S=(v,k)=>{const i=col(k);return i<0?'':String(v[i]??'').trim();}, N=(v,k)=>num(S(v,k)), si=x=>/^s/i.test(norm(x));
-  if(nom==='catalogo') return R.filter(v=>S(v,'Código')&&S(v,'Material')&&norm(S(v,'Estado'))!=='inactivo').map(v=>({c:S(v,'Código'),n:S(v,'Material'),u:S(v,'Unidad')||'und',cat:S(v,'Categoría'),p:N(v,'Precio')}));
-  if(nom==='kits') return R.filter(v=>S(v,'Tipo')&&S(v,'Código')).map(v=>({t:S(v,'Tipo'),c:S(v,'Código'),b:N(v,'Cant. fija'),per:N(v,'Cant. por'),desde:S(v,'Desde')===''?null:N(v,'Desde'),hasta:S(v,'Hasta')===''?null:N(v,'Hasta'),olv:si(S(v,'Se suele'))}));
-  if(nom==='tipos') return R.filter(v=>S(v,'Código')).map(v=>({t:S(v,'Código'),n:S(v,'Tipo de trabajo'),u:S(v,'Unidad'),tip:N(v,'Tamaño')}));
-  if(nom==='tecnicos') return R.filter(v=>S(v,'Código')&&S(v,'Nombre')&&norm(S(v,'Activo'))!=='no').map(v=>({id:S(v,'Código'),n:S(v,'Nombre'),zona:S(v,'Zona'),cel:S(v,'Celular'),correo:S(v,'Correo').toLowerCase()}));
-  if(nom==='historial') return R.filter(v=>S(v,'Obra')&&S(v,'Código')).map(v=>({o:S(v,'Obra'),nom:S(v,'Nombre'),cli:S(v,'Cliente'),t:S(v,'Tipo'),tam:N(v,'Tamaño'),mes:S(v,'Mes'),c:S(v,'Código'),q:N(v,'Cantidad'),ad:si(S(v,'Pedido adicional'))}));
-  return []; }
+function tabla(values){ const H=(values[0]||[]).map(h=>String(h).trim());
+  return {H,rows:values.slice(1).map((v,i)=>({i,o:Object.fromEntries(H.map((h,k)=>[h,v[k]]))}))}; }
+const tx=v=>v==null?'':String(v).trim();
+const bo=v=>v===true||/^(true|verdadero|s[ií]|1)$/i.test(tx(v));
+const nu=v=>v===''||v==null?null:num(v);
+function fe(v){ if(typeof v==='number'&&v>20000) return new Date(Math.round((v-25569)*864e5)+5*36e5).toISOString(); const s=tx(v); if(!s) return ''; const d=Date.parse(s); return isFinite(d)?new Date(d).toISOString():s; }
+function feW(iso){ if(!iso) return ''; const t=Date.parse(iso); if(!isFinite(t)) return ''; return new Date(t-5*36e5).toISOString().slice(0,19)+'-05:00'; } // hora de Colombia
+const R=t=>(RAW[t]?RAW[t].rows:[]).map(r=>r.o);
+const llaveDe=(t,o)=>({proyecto_tecnicos:tx(o.proyecto_id)+'|'+tx(o.tecnico_id),cierre_checklist:tx(o.cierre_id)+'|'+tx(o.item_id),recepcion_faltantes:tx(o.recepcion_id)+'|'+tx(o.req_item_id),historial_items:tx(o.obra_id)+'|'+tx(o.material_id)+'|'+bo(o.fue_adicional)})[t]??tx(o[(RAW[t]&&RAW[t].H[0])||'']);
 
-/* ---- adaptador con la misma forma que la base del artefacto: collection().doc().set/update y onSnapshot ---- */
-const GSUB={}, GIDX={}; let GCONF_AT=0, gTimer=null, gLeyendo=false;
+/* ---- de tablas a registros de la app ---- */
+function armarConfig(){ const cats=Object.fromEntries(R('categorias').map(c=>[tx(c.categoria_id),tx(c.nombre)])), conf={}, at=nowISO();
+  const cat=R('materiales').filter(m=>tx(m.material_id)&&tx(m.nombre)&&tx(m.estado)!=='inactivo').map(m=>({c:tx(m.material_id),n:tx(m.nombre),u:tx(m.unidad)||'und',cat:cats[tx(m.categoria_id)]||'',p:num(m.precio_ref)}));
+  if(cat.length) conf.catalogo={items:cat,fuente:'Excel en OneDrive (tabla materiales)',at};
+  const tipos=R('tipos_trabajo').filter(t=>tx(t.tipo_id)).map(t=>({t:tx(t.tipo_id),n:tx(t.nombre),u:tx(t.unidad_medida),tip:num(t.tamano_tipico)}));
+  const kits=R('kit_lineas').filter(k=>tx(k.tipo_id)&&tx(k.material_id)).map(k=>({t:tx(k.tipo_id),c:tx(k.material_id),b:num(k.cant_fija),per:num(k.cant_por_unidad),desde:nu(k.tamano_desde),hasta:nu(k.tamano_hasta),olv:bo(k.se_suele_olvidar)}));
+  if(kits.length) conf.kits={kits,tipos:tipos.length?tipos:TIPOS,at};
+  const ob=Object.fromEntries(R('historial_obras').map(o=>[tx(o.obra_id),o]));
+  const hist=R('historial_items').filter(h=>ob[tx(h.obra_id)]).map(h=>{const o=ob[tx(h.obra_id)];return {o:tx(o.obra_id),nom:tx(o.nombre),cli:tx(o.cliente_nombre),t:tx(o.tipo_id),tam:num(o.tamano),mes:tx(o.mes),c:tx(h.material_id),q:num(h.cantidad),ad:bo(h.fue_adicional)};});
+  if(hist.length) conf.historial={rows:hist,at};
+  return conf; }
+const inactivo=v=>['false','falso','no'].includes(tx(v).toLowerCase());
+function armarRapido(){
+  const tecs=R('tecnicos').filter(t=>tx(t.tecnico_id)&&tx(t.nombre)&&!inactivo(t.activo)).map(t=>({id:tx(t.tecnico_id),n:tx(t.nombre),zona:tx(t.zona),cel:tx(t.celular),correo:tx(t.correo).toLowerCase()}));
+  const ck=R('checklist_items').filter(c=>tx(c.item_id)&&!inactivo(c.activo)).sort((a,b)=>num(a.orden)-num(b.orden));
+  if(ck.length){ Object.keys(CHECK).forEach(k=>delete CHECK[k]); ck.forEach(c=>{CHECK[tx(c.item_id)]=tx(c.texto);}); }
+  const tn=id=>(tecs.find(t=>t.id===tx(id))||{n:tx(id)}).n, cli=Object.fromEntries(R('clientes').map(c=>[tx(c.cliente_id),tx(c.nombre)])), prov=Object.fromEntries(R('proveedores').map(p=>[tx(p.proveedor_id),tx(p.nombre)]));
+  const by=(t,k)=>{ const m={}; R(t).forEach(o=>{ const v=tx(o[k]); if(v) (m[v]=m[v]||[]).push(o); }); return m; };
+  const pt=by('proyecto_tecnicos','proyecto_id'), it=by('requerimiento_items','req_id'), ct=by('cotizaciones','req_id'), ds=by('despachos','req_id'), rc=by('recepciones','req_id'), rf=by('recepcion_faltantes','recepcion_id'), ev=by('eventos','entidad_id'), evi=by('evidencias','proyecto_id'), ckl=by('cierre_checklist','cierre_id'), brk=by('cierre_breakers','cierre_id');
+  const ord=(a,k)=>(a||[]).slice().sort((x,y)=>tx(x[k]).localeCompare(tx(y[k]),'es',{numeric:true}));
+  const foto=e=>({id:tx(e.archivo_id),n:tx(e.nombre_archivo),url:okUrl(tx(e.url))});
+  const out={proyectos:{},reqs:{},visitas:{},cierres:{},nuevos:{}};
+  R('proyectos').forEach(p=>{ const id=tx(p.proyecto_id); if(!id) return; const ts=(pt[id]||[]).slice().sort((a,b)=>(tx(a.rol)==='responsable'?0:1)-(tx(b.rol)==='responsable'?0:1));
+    out.proyectos[id]={id,nombre:tx(p.nombre),cliente:cli[tx(p.cliente_id)]||tx(p.cliente_id),tipo:tx(p.tipo_id),tam:num(p.tamano),sitio:tx(p.sitio),restriccion:tx(p.restriccion),nTec:num(p.tecnicos_requeridos)||1,
+      tecnicos:ts.map(t=>tx(t.tecnico_id)),estado:tx(p.estado)||'planeacion',creado:fe(p.creado_en),montadoPor:tn(p.montado_por)}; });
+  const codItem=o=>tx(o.material_id)||tx(o.item_nuevo_id);
+  R('requerimientos').forEach(r=>{ const id=tx(r.req_id); if(!id) return; const est=tx(r.estado)||'por_aprobar', ap=APROB.includes(est), rows=ord(it[id],'req_item_id');
+    const items=rows.map(o=>({c:codItem(o),q:ap?num(nu(o.cantidad_aprobada)??o.cantidad_pedida):num(o.cantidad_pedida)})).filter(i=>i.c&&i.q>0);
+    const ajustes=ap?rows.filter(o=>nu(o.cantidad_aprobada)!=null&&num(o.cantidad_aprobada)!==num(o.cantidad_pedida)).map(o=>{const m=mat({c:codItem(o)}),a=num(o.cantidad_aprobada),p=num(o.cantidad_pedida);
+      return p===0?`+ ${m.n} (${a} ${m.u})`:a===0?`− ${m.n}`:`${m.n}: ${p} → ${a} ${m.u}`;}):[];
+    const cots=ord(ct[id],'cotizacion_id').map(c=>({prov:prov[tx(c.proveedor_id)]||tx(c.proveedor_id),valor:num(c.valor),f:fe(c.registrada_en),el:bo(c.elegida)}));
+    const el=cots.find(c=>c.el), recs=ord(rc[id],'recepcion_id'), ult=recs[recs.length-1];
+    const falt=est==='incompleto'&&ult?(rf[tx(ult.recepcion_id)]||[]).map(f=>({c:tx(f.req_item_id).slice(id.length+1),q:num(f.cantidad_faltante)})):[];
+    const d={id,proyecto:tx(r.proyecto_id),estado:est,items,creado:fe(r.creado_en),por:tn(r.pedido_por),cots:cots.map(({prov,valor,f})=>({prov,valor,f})),urgente:bo(r.urgente),nota:tx(r.nota_tecnico),
+      adicional:bo(r.es_adicional),notaDev:tx(r.nota_devolucion),ajustes,faltantes:falt,notaRecibo:ult?tx(ult.nota):'',
+      hist:ord(ev[id],'evento_id').map(e=>({f:fe(e.ocurrido_en),quien:tx(e.actor),txt:tx(e.accion)}))};
+    if(el) d.compra={prov:el.prov,valor:el.valor}; out.reqs[id]=d; });
+  R('visitas').forEach(v=>{ const id=tx(v.visita_id); if(!id) return;
+    const inf=(evi[tx(v.proyecto_id)]||[]).find(e=>tx(e.visita_id)===id&&tx(e.tipo)==='informe_visita');
+    out.visitas[id]={id,proyecto:tx(v.proyecto_id),tecnico:tn(v.tecnico_id),fecha:fe(v.fecha),avance:num(v.avance_pct),nota:tx(v.nota),pendientes:tx(v.pendientes),novedades:tx(v.novedades),informe:inf?foto(inf):null,fotos:ord((evi[tx(v.proyecto_id)]||[]).filter(e=>tx(e.visita_id)===id&&tx(e.tipo)==='foto_visita'),'evidencia_id').map(foto)}; });
+  R('cierres').forEach(c=>{ const id=tx(c.cierre_id); if(!id) return; const es=(evi[tx(c.proyecto_id)]||[]).filter(e=>tx(e.cierre_id)===id), fi=es.find(e=>tx(e.tipo)==='firma');
+    out.cierres[id]={id,proyecto:tx(c.proyecto_id),tecnico:tn(c.tecnico_id),fecha:fe(c.enviado_en),estado:tx(c.estado)||'por_revisar',checklist:Object.fromEntries((ckl[id]||[]).map(k=>[tx(k.item_id),bo(k.cumple)])),
+      breakers:ord(brk[id],'breaker_id').filter(b=>tx(b.numero)||tx(b.alimenta)).map(b=>({n:tx(b.numero),d:tx(b.alimenta)})),recibe:{nombre:tx(c.recibe_nombre),cargo:tx(c.recibe_cargo)},nota:tx(c.observaciones),
+      notaDev:tx(c.nota_devolucion),revisado:fe(c.revisado_en),firma:fi?foto(fi):null,fotos:ord(es.filter(e=>tx(e.tipo)==='foto_cierre'),'evidencia_id').map(foto)}; });
+  R('items_nuevos').forEach(n=>{ const id=tx(n.item_nuevo_id); if(!id) return;
+    out.nuevos[id]={id,n:tx(n.nombre_escrito),u:tx(n.unidad),cat:'',por:tn(n.pedido_por),fecha:fe(n.creado_en),estado:tx(n.estado)||'provisional',parecido:tx(n.material_parecido_id),proyecto:tx(n.proyecto_id),destino:tx(n.material_destino_id),revisado:fe(n.revisado_en)}; });
+  return {tecs,out}; }
+
+/* ---- lectura periódica ---- */
+const GSUB={}; let GCONF_AT=0, gTimer=null, gLeyendo=false;
+async function leerTablas(lista){
+  for(let k=0;k<lista.length;k+=20){ const parte=lista.slice(k,k+20), rs=await gBatch(parte.map(t=>`${WB()}/tables/${t}/range`));
+    const malas=parte.filter((t,i)=>!rs[i]||rs[i].status>=300);
+    if(malas.length) throw {code:'graph',status:(rs.find(r=>r&&r.status>=300)||{}).status,message:'No pude leer estas tablas del Excel: '+malas.join(', ')+'. Revisa que sea SODIA_BaseDatos.xlsx sin cambios en los nombres de las tablas.'};
+    parte.forEach((t,i)=>{ RAW[t]=tabla(rs[i].body.values||[]); }); } }
+function publicar(){ const {tecs,out}=armarRapido(), conf=armarConfig(); if(tecs.length) conf.tecnicos={list:tecs,at:nowISO()};
+  emitir('config',conf); Object.keys(out).forEach(c=>emitir(c,out[c])); }
 async function gLeer(conConfig){
   if(gLeyendo) return; gLeyendo=true;
-  try{ const cols=Object.keys(GT), cn=conConfig?Object.keys(GCONF):[];
-    const rs=await gBatch([...cols.map(c=>`${WB()}/tables/${GT[c]}/range`),...cn.map(c=>`${WB()}/tables/${GCONF[c]}/range`)]);
-    const malas=rs.map((r,i)=>r&&r.status>=300?(cols[i]?GT[cols[i]]:GCONF[cn[i-cols.length]])+' ('+r.status+')':null).filter(Boolean);
-    if(malas.length) throw {code:'graph',status:rs.find(r=>r&&r.status>=300).status,message:'No pude leer estas tablas del Excel: '+malas.join(', ')+'. Revisa que el archivo sea la plantilla Base_Proyectos.xlsx.'};
-    cols.forEach((c,i)=>{ const {out,idx}=docsDe(rs[i].body.values||[]); GIDX[c]=idx; emitir(c,out); });
-    if(conConfig){ const cf={at:nowISO()}; cn.forEach((c,k)=>{ cf[c]=configDe(c,rs[cols.length+k].body.values||[]); });
-      const conf={}; if(cf.catalogo.length) conf.catalogo={items:cf.catalogo,fuente:'Excel en OneDrive',at:cf.at};
-      if(cf.kits.length) conf.kits={kits:cf.kits,tipos:cf.tipos.length?cf.tipos:TIPOS,at:cf.at};
-      if(cf.historial.length) conf.historial={rows:cf.historial,at:cf.at};
-      if(cf.tecnicos.length) conf.tecnicos={list:cf.tecnicos,at:cf.at};
-      GCONF_AT=Date.now(); emitir('config',conf); }
-    UI.leido=nowISO(); UI.dbErr=''; save('sodia-cache',{at:UI.leido,st:ST});
+  try{ await leerTablas(conConfig?[...TB_RAP,...TB_LEN]:TB_RAP); if(conConfig) GCONF_AT=Date.now();
+    publicar(); UI.leido=nowISO(); UI.dbErr=''; save('sodia-cache',{at:UI.leido,raw:RAW});
   }catch(e){ UI.dbErr=e&&e.code==='unavailable'?'Sin conexión: muestra lo último que se cargó.':(e&&e.message)||'No se pudo leer el Excel.'; Object.keys(GSUB).forEach(c=>loaded.add(c)); pintar(); }
   finally{ gLeyendo=false; }
 }
 function emitir(c,m){ (GSUB[c]||[]).forEach(cb=>cb({docs:Object.entries(m).map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}})); }
+
+/* ---- de registros de la app a filas: agrega o actualiza por llave; nada se borra ---- */
+const tecId=n=>{ const t=TECS.find(x=>x.n===n||x.id===n); return t?t.id:(UI.tec||''); };
+function usuarioPor(rol){ const c=String((CUENTA&&CUENTA.username)||'').toLowerCase(), us=R('usuarios');
+  const u=us.find(x=>c&&tx(x.correo).toLowerCase()===c)||us.find(x=>tx(x.rol)===rol); return u?tx(u.usuario_id):''; }
+function sigCod(t,col,pref,pad){ let m=0; R(t).forEach(o=>{ const r=new RegExp('^'+pref+'(\\d+)$').exec(tx(o[col])); if(r) m=Math.max(m,+r[1]); }); return pref+String(m+1).padStart(pad,'0'); }
+const ORDEN_ESCRITURA=['clientes','proveedores','proyectos','proyecto_tecnicos','items_nuevos','requerimientos','requerimiento_items','cotizaciones','despachos','recepciones','recepcion_faltantes','visitas','cierres','cierre_checklist','cierre_breakers','evidencias','eventos','materiales'];
+async function aplicar(cambios){ // {tabla:[{columna:valor}]}
+  const ts=ORDEN_ESCRITURA.filter(t=>cambios[t]&&cambios[t].length); if(!ts.length) return;
+  await leerTablas(ts); // lectura fresca: índices de fila al día
+  for(const t of ts){ const {H,rows}=RAW[t], idx={}; rows.forEach(r=>{ const k=llaveDe(t,r.o); if(k&&!(k in idx)) idx[k]=r; });
+    const nuevas=[];
+    for(const o of cambios[t]){ const k=llaveDe(t,o), ya=idx[k];
+      const val=(h,base)=>h in o?(o[h]==null?'':o[h]):base;
+      if(ya&&ya.i>=0){ const fila=H.map(h=>val(h,ya.o[h]??'')), vieja=H.map(h=>ya.o[h]??'');
+        if(fila.some((v,j)=>String(v)!==String(vieja[j]))){ await gfetch(`${WB()}/tables/${t}/rows/itemAt(index=${ya.i})/range`,{method:'PATCH',body:{values:[fila.map(celda)]}},'la tabla '+t); Object.assign(ya.o,o); } }
+      else if(!ya){ nuevas.push(H.map(h=>celda(val(h,'')))); idx[k]={i:-1,o}; } }
+    if(nuevas.length){ await gfetch(`${WB()}/tables/${t}/rows/add`,{method:'POST',body:{values:nuevas}},'la tabla '+t); } }
+}
+function filasDe(col,id,d,prev){ const C={}, P=(t,o)=>(C[t]=C[t]||[]).push(o), ahora=feW(nowISO());
+  if(col==='proyectos'){ let cl=R('clientes').find(c=>tx(c.nombre).toLowerCase()===tx(d.cliente).toLowerCase());
+    if(!cl&&d.cliente){ cl={cliente_id:sigCod('clientes','cliente_id','CL-',3),nombre:d.cliente,activo:true}; P('clientes',cl); }
+    P('proyectos',{proyecto_id:id,nombre:d.nombre,cliente_id:cl?tx(cl.cliente_id):'',tipo_id:d.tipo,tamano:num(d.tam),sitio:d.sitio||'',restriccion:d.restriccion||'',tecnicos_requeridos:num(d.nTec)||1,estado:d.estado,montado_por:tecId(d.montadoPor),creado_en:feW(d.creado),actualizado_en:ahora});
+    (d.tecnicos||[]).forEach((t,k)=>P('proyecto_tecnicos',{proyecto_id:id,tecnico_id:t,rol:k?'apoyo':'responsable'})); }
+  if(col==='reqs'){ const ap=APROB.includes(d.estado), pe=prev&&prev.estado;
+    const fila={req_id:id,proyecto_id:d.proyecto,estado:d.estado,es_adicional:!!d.adicional,urgente:!!d.urgente,nota_tecnico:d.nota||'',nota_devolucion:d.notaDev||'',pedido_por:tecId(d.por),creado_en:feW(d.creado)};
+    if(ap&&!(pe&&APROB.includes(pe))){ fila.aprobado_por=usuarioPor('ingeniero'); fila.aprobado_en=ahora; }
+    P('requerimientos',fila);
+    const ya=R('requerimiento_items').filter(o=>tx(o.req_id)===id), enDoc=new Set();
+    (d.items||[]).forEach(i=>{ const k=`${id}-${i.c}`; enDoc.add(k); const nuevo=/^N-/.test(i.c), existe=ya.find(o=>tx(o.req_item_id)===k);
+      const o={req_item_id:k,req_id:id,material_id:nuevo?'':i.c,item_nuevo_id:nuevo?i.c:''};
+      if(ap){ o.cantidad_aprobada=num(i.q); if(!existe) o.cantidad_pedida=0; } else { o.cantidad_pedida=num(i.q); o.cantidad_aprobada=''; }
+      P('requerimiento_items',o); });
+    ya.filter(o=>!enDoc.has(tx(o.req_item_id))).forEach(o=>P('requerimiento_items',ap?{req_item_id:tx(o.req_item_id),cantidad_aprobada:0}:{req_item_id:tx(o.req_item_id),cantidad_pedida:0}));
+    const provs=R('proveedores').slice();
+    (d.cots||[]).forEach((c,k)=>{ let pv=provs.find(p=>tx(p.nombre).toLowerCase()===tx(c.prov).toLowerCase());
+      if(!pv){ pv={proveedor_id:sigCod('proveedores','proveedor_id','PR-',2),nombre:c.prov,activo:true}; P('proveedores',pv); provs.push(pv); RAW.proveedores.rows.push({i:-1,o:pv}); }
+      P('cotizaciones',{cotizacion_id:`${id}-C${k+1}`,req_id:id,proveedor_id:tx(pv.proveedor_id),valor:num(c.valor),registrada_en:feW(c.f||nowISO()),elegida:!!(d.compra&&d.compra.prov===c.prov&&num(d.compra.valor)===num(c.valor))}); });
+    const nD=R('despachos').filter(o=>tx(o.req_id)===id).length, nR=R('recepciones').filter(o=>tx(o.req_id)===id).length;
+    if(d.estado==='despachado'&&pe&&pe!=='despachado') P('despachos',{despacho_id:`${id}-D${nD+1}`,req_id:id,tipo:pe==='incompleto'?'faltantes':'completo',despachado_en:ahora,despachado_por:usuarioPor('almacen')});
+    if((d.estado==='recibido'||d.estado==='incompleto')&&pe==='despachado'){ const rid=`${id}-RC${nR+1}`;
+      P('recepciones',{recepcion_id:rid,req_id:id,despacho_id:nD?`${id}-D${nD}`:'',recibido_en:ahora,recibido_por:UI.tec||tecId(d.por),completo:d.estado==='recibido',nota:d.notaRecibo||''});
+      (d.faltantes||[]).forEach(f=>P('recepcion_faltantes',{recepcion_id:rid,req_item_id:`${id}-${f.c}`,cantidad_faltante:num(f.q)})); }
+    const nE=R('eventos').filter(o=>tx(o.entidad_id)===id).length;
+    (d.hist||[]).slice(nE).forEach((h,k)=>P('eventos',{evento_id:`${id}-E${nE+k+1}`,entidad:'requerimiento',entidad_id:id,accion:h.txt,actor:h.quien,ocurrido_en:feW(h.f)})); }
+  if(col==='visitas'){ P('visitas',{visita_id:id,proyecto_id:d.proyecto,tecnico_id:tecId(d.tecnico),fecha:feW(d.fecha),avance_pct:Math.round(num(d.avance)),nota:d.nota||'',pendientes:d.pendientes||'',novedades:d.novedades||''});
+    if(d.informe&&(d.informe.id||d.informe.n)) P('evidencias',{evidencia_id:`${id}-INFORME`,tipo:'informe_visita',proyecto_id:d.proyecto,visita_id:id,cierre_id:'',nombre_archivo:d.informe.n||'',archivo_id:d.informe.id||'',url:d.informe.url||'',subido_en:ahora});
+    (d.fotos||[]).forEach((f,k)=>{ if(f&&(f.id||f.n)) P('evidencias',{evidencia_id:`${id}-F${k+1}`,tipo:'foto_visita',proyecto_id:d.proyecto,visita_id:id,cierre_id:'',nombre_archivo:f.n||'',archivo_id:f.id||'',url:f.url||'',subido_en:ahora}); }); }
+  if(col==='cierres'){ const pr=d.proyecto||id;
+    P('cierres',{cierre_id:id,proyecto_id:pr,tecnico_id:tecId(d.tecnico),enviado_en:feW(d.fecha),estado:d.estado,recibe_nombre:(d.recibe||{}).nombre||'',recibe_cargo:(d.recibe||{}).cargo||'',observaciones:d.nota||'',nota_devolucion:d.notaDev||'',revisado_en:d.revisado?feW(d.revisado):''});
+    Object.entries(d.checklist||{}).forEach(([k,v])=>P('cierre_checklist',{cierre_id:id,item_id:k,cumple:!!v}));
+    const nb=R('cierre_breakers').filter(o=>tx(o.cierre_id)===id).length, bs=d.breakers||[];
+    for(let k=0;k<Math.max(nb,bs.length);k++){ const b=bs[k]||{n:'',d:''}; P('cierre_breakers',{breaker_id:`${id}-B${k+1}`,cierre_id:id,numero:b.n,alimenta:b.d}); }
+    (d.fotos||[]).forEach((f,k)=>{ if(f&&(f.id||f.n)) P('evidencias',{evidencia_id:`${id}-F${k+1}`,tipo:'foto_cierre',proyecto_id:pr,visita_id:'',cierre_id:id,nombre_archivo:f.n||'',archivo_id:f.id||'',url:f.url||'',subido_en:ahora}); });
+    if(d.firma&&(d.firma.id||d.firma.n)) P('evidencias',{evidencia_id:`${id}-FIRMA`,tipo:'firma',proyecto_id:pr,visita_id:'',cierre_id:id,nombre_archivo:d.firma.n||'',archivo_id:d.firma.id||'',url:d.firma.url||'',subido_en:ahora}); }
+  if(col==='nuevos') P('items_nuevos',{item_nuevo_id:id,nombre_escrito:d.n,unidad:d.u||'und',pedido_por:tecId(d.por),proyecto_id:d.proyecto||'',creado_en:feW(d.fecha),estado:d.estado,material_parecido_id:d.parecido||'',material_destino_id:d.destino||'',revisado_en:d.revisado?feW(d.revisado):''});
+  return C; }
 async function gEscribir(col,id,data,t){
-  if(col==='config'){ // en OneDrive la configuración vive en las tablas del Excel; solo se agregan referencias nuevas al catálogo
-    if(id==='catalogo'&&data&&Array.isArray(data.items)){ const ya=new Set(CATL.map(m=>m.c)), nuevos=data.items.filter(m=>!ya.has(m.c));
-      if(nuevos.length) await gfetch(`${WB()}/tables/${GCONF.catalogo}/rows/add`,{method:'POST',body:{values:nuevos.map(m=>[m.c,m.n,m.u,m.cat,m.p||0,'Activo'])}},'la tabla del catálogo'); }
+  if(col==='config'){ // la configuración vive en las tablas; desde la app solo se agregan materiales validados
+    if(id==='catalogo'&&data&&Array.isArray(data.items)){ const ya=new Set(CATL.map(m=>m.c)), cats=R('categorias');
+      await aplicar({materiales:data.items.filter(m=>!ya.has(m.c)).map(m=>({material_id:m.c,nombre:m.n,unidad:m.u,categoria_id:tx((cats.find(c=>tx(c.nombre)===m.cat)||{}).categoria_id),precio_ref:num(m.p),estado:'activo',creado_en:feW(nowISO())}))}); }
     return; }
-  const tb=GT[col]; if(!tb) return;
-  const j=await gfetch(`${WB()}/tables/${tb}/range`,null,'la tabla '+tb); // lectura fresca: el índice de fila puede haber cambiado
-  const {out,idx,H}=docsDe(j.values||[]), prev=out[id];
-  const doc=t==='set'?clone(data):Object.assign({},prev||ST[col][id]||{},clone(data)); doc.id=id;
-  const js=JSON.stringify(doc); if(js.length>32000) throw {code:'graph',message:'El registro es demasiado grande para una celda de Excel.'};
-  const f=GFMT[col], fila=H.map(h=>h.startsWith('datos')?js:celda(f[h]?f[h](doc):''));
-  if(prev&&idx[id]!=null) await gfetch(`${WB()}/tables/${tb}/rows/itemAt(index=${idx[id]})/range`,{method:'PATCH',body:{values:[fila]}},'la tabla '+tb);
-  else await gfetch(`${WB()}/tables/${tb}/rows/add`,{method:'POST',body:{values:[fila]}},'la tabla '+tb);
+  if(!['proyectos','reqs','visitas','cierres','nuevos'].includes(col)) return;
+  const prev=ST[col][id], doc=t==='set'?clone(data):Object.assign({},prev||{},clone(data)); doc.id=id;
+  await aplicar(filasDe(col,id,doc,prev));
 }
 const GDB={ collection:c=>({ doc:id=>({ set:d=>gEscribir(c,id,d,'set'), update:d=>gEscribir(c,id,d,'update'), delete:()=>Promise.reject({code:'graph',message:'Para borrar, hazlo directamente en el Excel.'}) }),
   onSnapshot:(cb)=>{ (GSUB[c]=GSUB[c]||[]).push(cb); } }) };
-async function gCargarDemo(){ // escribe los datos de ejemplo en bloque, una llamada por tabla
-  const por={}; seedDocs().forEach(([c,id,d])=>{ if(GT[c]) (por[c]=por[c]||[]).push(d); });
-  for(const c of Object.keys(por)){ const j=await gfetch(`${WB()}/tables/${GT[c]}/range`,null,'la tabla '+GT[c]); const {H}=docsDe(j.values||[]), f=GFMT[c];
-    await gfetch(`${WB()}/tables/${GT[c]}/rows/add`,{method:'POST',body:{values:por[c].map(d=>H.map(h=>h.startsWith('datos')?JSON.stringify(d):celda(f[h]?f[h](d):'')))}},'la tabla '+GT[c]); }
-  await gLeer(false);
-}
+async function gCargarDemo(){ throw {code:'graph',message:'El Excel SODIA_BaseDatos.xlsx ya trae datos de ejemplo.'}; }
 
 /* ---- fotos y firmas: archivos en la carpeta de evidencias ---- */
-async function gSubir(nombre,blob){
-  const it=await gfetch(`/drives/${CFG.driveId}/items/${CFG.fotosId}:/${encodeURIComponent(nombre)}:/content?@microsoft.graph.conflictBehavior=rename`,{method:'PUT',body:blob,headers:{'Content-Type':blob.type}},'la carpeta de evidencias');
-  return {id:it.id,n:it.name,url:okUrl(it.webUrl)}; }
-async function subirAdjuntosGraph(op){ const d=op.data;
+// Una carpeta por proyecto dentro de "Evidencias de obra": "P-2026-021 Tablero para aires – piso 3"
+function carpetaProyecto(pid){ const p=get('proyectos')[pid]||{};
+  return (pid+' '+(p.nombre||'')).replace(/[\\/:*?"<>|#%~&{}]+/g,'-').replace(/\s+/g,' ').trim().slice(0,70).replace(/[.\s]+$/,''); }
+const rutaEnc=r=>r.split('/').map(encodeURIComponent).join('/');
+async function gSubir(ruta,blob){ // ruta relativa a la carpeta de evidencias, p. ej. "P-2026-021 Tablero…/V-0106_foto1.jpg"
+  const put=()=>gfetch(`/drives/${CFG.driveId}/items/${CFG.fotosId}:/${rutaEnc(ruta)}:/content?@microsoft.graph.conflictBehavior=rename`,{method:'PUT',body:blob,headers:{'Content-Type':blob.type}},'la carpeta de evidencias');
+  let it; try{ it=await put(); }
+  catch(e){ const dir=ruta.split('/').slice(0,-1).join('/'); if(!(e&&e.status===404&&dir)) throw e; // si la carpeta del proyecto no existe, se crea y se reintenta
+    await gfetch(`/drives/${CFG.driveId}/items/${CFG.fotosId}/children`,{method:'POST',body:{name:dir,folder:{},'@microsoft.graph.conflictBehavior':'replace'}},'la carpeta de evidencias').catch(()=>{});
+    it=await put(); }
+  const dir=ruta.split('/').slice(0,-1).join('/');
+  return {id:it.id,n:(dir?dir+'/':'')+it.name,url:okUrl(it.webUrl)}; }
+async function subirAdjuntosGraph(op){ const d=op.data, pid=d.proyecto||op.id, dir=carpetaProyecto(pid), base=t=>String(t).replace(new RegExp('^'+pid.replace(/[-]/g,'\\-')+'_'),'');
   for(const f of (op.fotos||[])){ if(f.hecha||!f.full) continue;
-    const it=await gSubir(f.titulo,b64toBlob(f.full.split(',')[1],'image/jpeg')), prev=(d.fotos||[])[f.i];
-    if(prev&&prev.thumb) IMG[it.id]=prev.thumb; if(d.fotos) d.fotos[f.i]=it; f.hecha=true; delete f.full; }
-  if(typeof d.firma==='string'&&d.firma.startsWith('data:image/png')){ const it=await gSubir(`${op.id}_firma.png`,b64toBlob(d.firma.split(',')[1],'image/png')); IMG[it.id]=d.firma; d.firma=it; }
+    const it=await gSubir(dir+'/'+base(f.titulo),b64toBlob(f.full.split(',')[1],'image/jpeg')), prev=(d.fotos||[])[f.i];
+    if(prev&&prev.thumb) IMG[it.id]=prev.thumb; if(d.fotos) d.fotos[f.i]=it; f.hecha=true; }
+  if(op.col==='visitas'&&op.t==='set'&&!op.informeHecho){ // informe de visita en PDF, en la carpeta del proyecto
+    try{ const blob=await informeVisita(Object.assign({},d,{id:op.id}),(op.fotos||[]).map(f=>f.full).filter(Boolean)); d.informe=await gSubir(`${dir}/Informe de visita ${op.id}.pdf`,blob); }
+    catch(e){ if(e&&e.code==='unavailable') throw e; aviso('La visita se guardó, pero no se pudo crear el informe en PDF: '+((e&&e.message)||'error')); }
+    op.informeHecho=true; }
+  (op.fotos||[]).forEach(f=>{ delete f.full; });
+  if(typeof d.firma==='string'&&d.firma.startsWith('data:image/png')){ const it=await gSubir(dir+'/cierre_firma.png',b64toBlob(d.firma.split(',')[1],'image/png')); IMG[it.id]=d.firma; d.firma=it; }
 }
 let gImgP=false;
 async function cargarImgs(){
   if(!GRAPH_ON||gImgP) return; const ids=[...new Set([...document.querySelectorAll('img[data-gid]')].map(i=>i.dataset.gid))].filter(id=>!(id in IMG)).slice(0,20);
   if(!ids.length||!enLinea()) return; gImgP=true;
-  try{ const rs=await gBatch(ids.map(id=>`/drives/${CFG.driveId}/items/${id}/thumbnails`));
+  try{ const rs=await gBatch(ids.map(id=>id.startsWith('n:')?`/drives/${CFG.driveId}/items/${CFG.fotosId}:/${rutaEnc(id.slice(2))}:/thumbnails`:`/drives/${CFG.driveId}/items/${id}/thumbnails`));
     ids.forEach((id,k)=>{ const t=rs[k]&&rs[k].body&&rs[k].body.value&&rs[k].body.value[0]; IMG[id]=t?okUrl((t.large||t.medium||{}).url):''; }); }
   catch(e){ ids.forEach(id=>{ if(!(id in IMG)) IMG[id]=''; }); }
   finally{ gImgP=false; }
@@ -653,7 +747,7 @@ async function gBoot(){
   MODO='cargando'; pintar(true);
   try{ await msalInit(); }catch(e){ UI.authErr='No cargó el inicio de sesión de Microsoft: '+((e&&e.message)||e); }
   if(!CUENTA){ MODO='login'; pintar(true); return false; }
-  const c=load('sodia-cache',null); if(c&&c.st){ COLS.forEach(k=>{ if(c.st[k]) ST[k]=c.st[k]; }); applyConfig(); UI.leido=c.at; autoTec(); }
+  const c=load('sodia-cache',null); if(c&&c.raw){ Object.assign(RAW,c.raw); try{ const {tecs,out}=armarRapido(), conf=armarConfig(); if(tecs.length) conf.tecnicos={list:tecs}; ST.config=conf; Object.assign(ST,out); applyConfig(); UI.leido=c.at; autoTec(); }catch(e){} }
   DB=GDB; return true;
 }
 function gArrancar(){
@@ -678,13 +772,14 @@ function stepsHtml(r){const i=paso(r);return `<div class="steps">${PASOS.map((_,
 const PRUEBA_IMG='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 function imgTag(x,alt,cls){ if(!x) return ''; if(typeof x==='string') x={thumb:x};
   if(/^data:image\//.test(x.thumb||'')) return `<img src="${esc(x.thumb)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''}>`;
-  if(x.id) return `<img src="${IMG[x.id]?esc(IMG[x.id]):PRUEBA_IMG}" data-gid="${esc(x.id)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''} style="background:var(--surf2)">`;
+  const gid=x.id||(x.n?'n:'+x.n:''); if(gid) return `<img src="${IMG[gid]?esc(IMG[gid]):PRUEBA_IMG}" data-gid="${esc(gid)}" alt="${esc(alt)}"${cls?` class="${cls}"`:''} style="background:var(--surf2)">`;
   return ''; }
 function fotosHtml(f){ return (f&&f.length)?`<div class="thumbs">${f.map((x,i)=>`<figure>${imgTag(x,'Foto '+(i+1)+' de la obra')}</figure>`).join('')}</div>`:''; }
 
 /* ---- armazón: encabezado, contenido y barra inferior ---- */
 function vCampo(){ return campoShell(); } // misma app en el artefacto y en campo.html: sin celular dibujado
-function hdr(titulo,atras){ const nc=COLA.length, on=enLinea();
+const colaReal=()=>COLA.filter(o=>!(o.espera>Date.now()));
+function hdr(titulo,atras){ const nc=colaReal().length, on=enLinea();
   return `<header class="ch"><div class="chr">${atras?`<button class="ib" data-a="${atras}" aria-label="Volver">${ICO.atras}</button>`:`<span class="lg"><img src="${LOGO_SRC}" alt="SODIA"></span>`}
   <h1>${esc(titulo)}</h1>${(!on||nc)?`<span class="net ${on?'':'off'}">${on?'':'Sin señal'}${!on&&nc?' · ':''}${nc?`${nc} por enviar`:''}</span>`:''}
   ${UI.tec||CUENTA?`<button class="ib" data-a="salir">Salir</button>`:''}</div></header>`; }
@@ -719,7 +814,7 @@ function login(){
 }
 
 /* ---- pantallas ---- */
-function bannerCola(){ const nc=COLA.length; if(!nc) return '';
+function bannerCola(){ const nc=colaReal().length; if(!nc) return '';
   const nf=COLA.reduce((s,o)=>s+((o.fotos||[]).filter(f=>!f.hecha).length),0);
   return `<div class="alert ${enLinea()?'a':'r'}">${nc} envío${nc>1?'s':''}${nf?` y ${nf} foto${nf>1?'s':''}`:''} por subir.${enLinea()?' <button class="btn sm" data-a="cola">Enviar ahora</button>':' Se envían solos cuando vuelva la señal.'}</div>`; }
 function cHome(){
@@ -758,7 +853,7 @@ function cObra(){
   <div class="acts3"><button class="big" data-a="c-pedir" ${cerr?'disabled':''}>${ICO.caja}Pedir material</button><button class="big" data-a="c-visita" ${cerr?'disabled':''}>${ICO.cam}Reportar visita</button><button class="big" data-a="c-cierre" ${cerr?'disabled':''}>${ICO.ok}Cerrar obra</button></div>
   ${cerr?`<div class="alert ${p.estado==='cerrado'?'g':'a'}">${p.estado==='cerrado'?'Obra cerrada por coordinación.':'Cierre enviado. Coordinación lo está revisando.'}</div>`:''}
   <div class="obra-cols"><section><div class="sec">Pedidos de material</div>${rs.length?rs.map(reqCampo).join(''):'<div class="empty">Todavía no hay pedidos.</div>'}</section>
-  <section><div class="sec">Visitas</div>${vs.length?vs.map(v=>`<div class="req"><b>${fecha(v.fecha)} · ${esc(v.avance)} %</b> <span class="small muted">${esc(v.tecnico)}${v._cola?' · por enviar':''}</span><div>${esc(v.nota)}</div>${fotosHtml(v.fotos)}</div>`).join(''):'<div class="empty">Sin visitas reportadas.</div>'}</section></div>`;
+  <section><div class="sec">Visitas</div>${vs.length?vs.map(v=>`<div class="req"><b>${fecha(v.fecha)} · ${esc(v.avance)} %</b> <span class="small muted">${esc(v.tecnico)}${v._cola?' · por enviar':''}</span><div>${esc(v.nota)}</div>${v.pendientes?`<div class="small"><b>Pendiente:</b> ${esc(v.pendientes)}</div>`:''}${v.novedades?`<div class="small"><b>Novedades:</b> ${esc(v.novedades)}</div>`:''}${fotosHtml(v.fotos)}${v._cola?'':`<button class="btn sm" style="margin-top:8px" data-a="v-informe" data-id="${esc(v.id)}">Ver informe</button>`}</div>`).join(''):'<div class="empty">Sin visitas reportadas.</div>'}</section></div>`;
 }
 
 /* ---- formulario de montaje / pedido ---- */
@@ -841,6 +936,9 @@ function cVisita(){ const f=UI.cf, p=get('proyectos')[f.pid];
   return `<div class="titulo" style="font-size:26px">${esc(p.nombre)}</div>
   <div class="fld" style="margin-top:12px"><label class="f" for="v-av">Avance de la obra: <b id="v-avt">${f.avance} %</b></label><input id="v-av" type="range" min="0" max="100" step="5" data-fv="avance" value="${f.avance}" style="padding:0"></div>
   <div class="fld"><label class="f" for="v-nota">Qué se hizo hoy</label><textarea id="v-nota" data-fv="nota" placeholder="Ej.: canaleta instalada en el 60 % del recorrido">${esc(f.nota)}</textarea></div>
+  <div class="fld"><label class="f" for="v-pend">Pendientes y próximos pasos</label><textarea id="v-pend" data-fv="pendientes" placeholder="Ej.: falta cablear el piso 2; volver el lunes">${esc(f.pendientes||'')}</textarea></div>
+  <div class="fld"><label class="f" for="v-nov">Novedades o problemas <span class="muted">(opcional)</span></label><textarea id="v-nov" data-fv="novedades" placeholder="Ej.: el cliente pidió mover un punto">${esc(f.novedades||'')}</textarea></div>
+  <p class="small muted" style="margin:0 0 4px">Al enviar se crea el <b>informe de visita en PDF</b> con estos datos y las fotos.</p>
   <div class="sec">Fotos</div>${fotoBtns()}<div id="faltas">${faltasHtml()}</div>`; }
 function cCierre(){ const f=UI.cf, p=get('proyectos')[f.pid];
   return `<div class="titulo" style="font-size:26px">${esc(p.nombre)}</div><div class="small muted">${esc(p.cliente)}</div>
@@ -882,6 +980,7 @@ let vaciando=false;
 async function vaciarCola(){
   if(vaciando||!enLinea()) return; vaciando=true; UI.busy='Enviando…'; pintar(true);
   try{ while(COLA.length){ const op=COLA[0];
+      if(op.espera>Date.now()){ setTimeout(vaciarCola,op.espera-Date.now()+50); break; }
       if(GRAPH_ON){ await subirAdjuntosGraph(op); save('sodia-cola',COLA); }
       else if(op.fotos&&op.fotos.length&&MCP){ for(const f of op.fotos){ if(f.drive||!f.full) continue;
           try{ const pl=await subirArchivo(f.titulo,DRIVE.evid,'image/jpeg',f.full.split(',')[1],false,'foto.jpg');
@@ -893,6 +992,48 @@ async function vaciarCola(){
   finally{ vaciando=false; UI.busy=''; pintar(true); }
 }
 const sinFull=fs=>(fs||[]).map(f=>({thumb:f.thumb}));
+
+/* ---- informe de visita en PDF ---- */
+let JSPDFP=null;
+function pdfLib(){ if(window.jspdf) return Promise.resolve(window.jspdf.jsPDF); if(JSPDFP) return JSPDFP;
+  JSPDFP=new Promise((ok,ko)=>{const fallo=()=>{JSPDFP=null;ko({message:'No cargó el generador de PDF (revisa la conexión).'});}, t=setTimeout(fallo,20000);
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>{clearTimeout(t);ok(window.jspdf.jsPDF);};s.onerror=()=>{clearTimeout(t);fallo();};document.head.appendChild(s);}); return JSPDFP; }
+async function informeVisita(v,imgs){
+  const J=await pdfLib(), d=new J({unit:'mm',format:'a4'}), p=get('proyectos')[v.proyecto]||{}, W=210, M=16, A=W-2*M, verde=[47,122,34];
+  const f=new Date(v.fecha||Date.now()), cuando=f.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  d.setFillColor(...verde); d.rect(0,0,W,30,'F');
+  try{ d.setFillColor(255,255,255); d.roundedRect(M,7,46,16,2,2,'F'); d.addImage(LOGO_SRC,'PNG',M+2,8.5,42,13); }catch(e){}
+  d.setTextColor(255,255,255); d.setFont('helvetica','bold'); d.setFontSize(18); d.text('INFORME DE VISITA',W-M,16,{align:'right'});
+  d.setFont('helvetica','normal'); d.setFontSize(10); d.text(v.id+' · '+cuando,W-M,23,{align:'right'});
+  let y=40; d.setTextColor(31,36,44);
+  const fila=(k,val)=>{ d.setFont('helvetica','bold'); d.setFontSize(9.5); d.setTextColor(91,97,104); d.text(k,M,y); d.setFont('helvetica','normal'); d.setTextColor(31,36,44); d.setFontSize(10.5);
+    const l=d.splitTextToSize(String(val||'—'),A-38); d.text(l,M+38,y); y+=Math.max(6,l.length*5); };
+  fila('Proyecto',`${v.proyecto} · ${p.nombre||''}`); fila('Cliente',p.cliente); fila('Sitio',p.sitio); fila('Tipo de trabajo',p.tipo?tipoTxt(p):'');
+  fila('Técnico',v.tecnico); fila('Avance de la obra',`${num(v.avance)} %`);
+  d.setFillColor(230,243,223); d.rect(M+38,y-3,A-38,4,'F'); d.setFillColor(...verde); d.rect(M+38,y-3,(A-38)*Math.min(100,num(v.avance))/100,4,'F'); y+=8;
+  const nueva=h=>{ if(y+h>282){ d.addPage(); y=20; } };
+  const sec=(t,txt)=>{ if(!String(txt||'').trim()) return; nueva(16); d.setDrawColor(219,226,214); d.line(M,y,W-M,y); y+=7; d.setFont('helvetica','bold'); d.setFontSize(12); d.setTextColor(...verde); d.text(t,M,y); y+=6;
+    d.setFont('helvetica','normal'); d.setFontSize(10.5); d.setTextColor(31,36,44); d.splitTextToSize(String(txt),A).forEach(l=>{ nueva(6); d.text(l,M,y); y+=5.2; }); y+=3; };
+  sec('Qué se hizo',v.nota); sec('Pendientes y próximos pasos',v.pendientes); sec('Novedades o problemas',v.novedades);
+  const fotos=(imgs||[]).filter(Boolean);
+  if(fotos.length){ nueva(20); d.setDrawColor(219,226,214); d.line(M,y,W-M,y); y+=7; d.setFont('helvetica','bold'); d.setFontSize(12); d.setTextColor(...verde); d.text(`Fotos (${fotos.length})`,M,y); y+=5;
+    const cw=(A-6)/2; let col=0, alto=0;
+    for(const src of fotos){ let pr; try{ pr=d.getImageProperties(src); }catch(e){ continue; }
+      const h=Math.min(cw*pr.height/pr.width,95); if(col===0){ nueva(h+4); alto=0; }
+      const x=M+col*(cw+6), w=h*pr.width/pr.height; try{ d.addImage(src,src.startsWith('data:image/png')?'PNG':'JPEG',x+(cw-w)/2,y,w,h); }catch(e){}
+      alto=Math.max(alto,h); col++; if(col===2){ col=0; y+=alto+6; } }
+    if(col) y+=alto+6; }
+  else if((v.fotos||[]).length) sec('Fotos',`${v.fotos.length} foto(s) en la carpeta del proyecto en OneDrive.`);
+  const n=d.getNumberOfPages(); for(let i=1;i<=n;i++){ d.setPage(i); d.setFont('helvetica','normal'); d.setFontSize(8.5); d.setTextColor(138,143,150);
+    d.text(`SODIA · Soluciones de Ingeniería Aplicada · informe generado desde SODIA Campo`,M,290); d.text(`Página ${i} de ${n}`,W-M,290,{align:'right'}); }
+  return d.output('blob'); }
+async function verInforme(id){ const v=get('visitas')[id]; if(!v) return;
+  if(v.informe&&okUrl(v.informe.url)){ window.open(v.informe.url,'_blank','noopener'); return; }
+  UI.busy='Generando informe…'; pintar(true);
+  try{ const imgs=(v.fotos||[]).map(f=>f&&/^data:image\//.test(f.thumb||'')?f.thumb:(f&&IMG[f.id]&&/^data:image\//.test(IMG[f.id])?IMG[f.id]:null));
+    const blob=await informeVisita(v,imgs), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Informe de visita ${id}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); }
+  catch(e){ aviso((e&&e.message)||'No se pudo generar el informe.'); }
+  UI.busy=''; pintar(true); }
 /* ================= OFICINA ================= */
 const ROLES=[['ingeniero','Ingeniero de proyecto','Revisa lo que montan los técnicos, ajusta con ayuda del historial y aprueba.'],
   ['almacen','Almacén y compras','Cotiza (mínimo 2), compra y despacha. Controla qué entra y qué sale.'],
@@ -968,6 +1109,7 @@ function oCoord(){
   if(!cs.find(c=>c.id===UI.sel.coordinacion)) UI.sel.coordinacion=(cs[0]||{}).id;
   const c=ST.cierres[UI.sel.coordinacion];
   return `<div class="split"><div class="list"><div class="sec" style="margin-top:0">Cierres por revisar</div>${cs.length?cs.map(x=>{const p=ST.proyectos[x.proyecto]||{};return `<button class="card" data-a="sel" data-r="coordinacion" data-id="${esc(x.id)}" aria-current="${UI.sel.coordinacion===x.id}"><span class="t">${esc(p.nombre||x.proyecto)}</span><div class="small muted">${esc(p.cliente||'')} · ${esc(x.tecnico)} · ${hace(x.fecha)}</div></button>`;}).join(''):'<div class="empty">No hay cierres pendientes.</div>'}
+   <div class="sec">Últimas visitas</div>${S('visitas').sort((a,b)=>a.fecha<b.fecha?1:-1).slice(0,6).map(v=>`<div class="card" style="cursor:default"><span class="t">${esc((ST.proyectos[v.proyecto]||{}).nombre||v.proyecto)}</span><div class="small muted">${esc(v.tecnico)} · ${hace(v.fecha)} · ${esc(v.avance)} %</div><div class="small">${esc(v.nota)}</div><button class="btn sm" style="margin-top:6px" data-a="v-informe" data-id="${esc(v.id)}">Ver informe</button></div>`).join('')||'<div class="small muted">Sin visitas.</div>'}
    <div class="sec">Obras con alerta</div>${alertas.length?alertas.map(x=>`<div class="card" style="cursor:default"><span class="t">${esc(x.p.nombre)}</span><div class="small" style="color:var(--r)">${esc(x.s.t)}</div><div class="small muted">${esc((x.p.tecnicos||[]).map(tecNom).join(', '))} · llamar al técnico</div></div>`).join(''):'<div class="small muted">Todas las obras reportan al día.</div>'}</div>
    <div>${c?coordDetalle(c):'<div class="empty">Elige un cierre.</div>'}</div></div>`;
 }
@@ -1050,7 +1192,7 @@ function pintar(force){
    ${vacio?'<button class="btn sm pri" data-a="demo">Cargar datos de ejemplo</button>':''}`;
   if(MODO==='cargando'){ $('#app').innerHTML=FIJA==='campo'?`<div class="cshell">${hdr('SODIA Campo')}<div class="cb"><div class="empty">Cargando…</div></div></div>`:'<div class="empty">Cargando…</div>'; return; }
   if(MODO==='login'&&FIJA==='oficina'){ $('#app').innerHTML=`<div class="panel" style="max-width:480px;margin:40px auto">${loginMS('Oficina')}</div>`; return; }
-  if(vacio&&FIJA!=='campo'){ $('#app').innerHTML=`<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>${GRAPH_ON?'El Excel todavía no tiene proyectos':'La base del prototipo está vacía'}</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas y un cierre por revisar) para probar Campo y Oficina${GRAPH_ON?'. Quedan escritos en el Excel de OneDrive; luego puedes borrar esas filas':''}.</p><button class="btn pri" data-a="demo" ${UI.busy?'disabled':''}>Cargar datos de ejemplo</button>${UI.dbErr?`<div class="alert r">${esc(UI.dbErr)}</div>`:''}</div>`; return; }
+  if(vacio&&FIJA!=='campo'){ $('#app').innerHTML=`<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>${GRAPH_ON?'El Excel todavía no tiene proyectos':'La base del prototipo está vacía'}</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas y un cierre por revisar) para probar Campo y Oficina${GRAPH_ON?'. Quedan escritos en el Excel de OneDrive; luego puedes borrar esas filas':''}.</p>${GRAPH_ON?'':`<button class="btn pri" data-a="demo" ${UI.busy?'disabled':''}>Cargar datos de ejemplo</button>`}${UI.dbErr?`<div class="alert r">${esc(UI.dbErr)}</div>`:''}</div>`; return; }
   document.body.classList.toggle('app-campo',UI.vista==='campo'); document.body.classList.toggle('app-oficina',UI.vista==='oficina');
   $('#app').innerHTML=UI.vista==='campo'?campoShell():vOficina();
   if(UI.vista==='campo'&&UI.cs==='cierre') firmaInit();
@@ -1089,7 +1231,7 @@ async function enviarForm(){
 }
 async function enviarVisita(){ if(bloqueaFaltas()) return; const f=UI.cf;
   const vid=nextId('visitas','V-',4), p=get('proyectos')[f.pid], ops=[];
-  ops.push({t:'set',col:'visitas',id:vid,data:{id:vid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),avance:num(f.avance),nota:f.nota.trim(),fotos:sinFull(f.fotos)},fotos:(f.fotos||[]).map((x,i)=>({i,full:x.full,titulo:`${f.pid}_${vid}_foto${i+1}.jpg`}))});
+  ops.push({t:'set',col:'visitas',id:vid,data:{id:vid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),avance:num(f.avance),nota:f.nota.trim(),pendientes:(f.pendientes||'').trim(),novedades:(f.novedades||'').trim(),fotos:sinFull(f.fotos)},fotos:(f.fotos||[]).map((x,i)=>({i,full:x.full,titulo:`${f.pid}_${vid}_foto${i+1}.jpg`}))});
   if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:f.pid,data:{estado:'en_ejecucion'}});
   UI.cs='obra'; UI.cf=null; await enviarCampo(ops,'Reporte de visita enviado.',`SODIA · ${p.nombre}: ${tecN()} reportó ${num(f.avance)} % de avance.`); pintar(true); }
 async function enviarCierre(){ if(bloqueaFaltas()) return; const f=UI.cf, p=get('proyectos')[f.pid], brk=f.brk.filter(b=>b.n.trim()||b.d.trim());
@@ -1183,12 +1325,15 @@ const ACC={
   'c-pedir':()=>{UI.cf=nuevoForm('pedir',UI.cObra);UI.cs='form';pintar(true);},
   'c-fix':d=>{UI.cf=nuevoForm('fix',UI.cObra,d.id);UI.cs='form';pintar(true);},
   'c-agregar':d=>{UI.cf=nuevoForm('agregar',UI.cObra,d.id);UI.cs='form';pintar(true);},
-  'c-visita':()=>{const v=visitasDe(UI.cObra)[0];UI.cf={pid:UI.cObra,avance:Math.min(100,(v?num(v.avance):0)+10),nota:'',fotos:[]};UI.cs='visita';pintar(true);},
+  'c-visita':()=>{const v=visitasDe(UI.cObra)[0];UI.cf={pid:UI.cObra,avance:Math.min(100,(v?num(v.avance):0)+10),nota:'',pendientes:'',novedades:'',fotos:[]};UI.cs='visita';pintar(true);},
   'c-cierre':()=>{const old=get('cierres')[UI.cObra];UI.cf={pid:UI.cObra,fotos:[],check:{},brk:old&&old.breakers&&old.breakers.length?clone(old.breakers):[{n:'',d:''},{n:'',d:''},{n:'',d:''}],recibe:{nombre:'',cargo:''},firma:null,nota:''};UI.cs='cierre';pintar(true);},
-  'c-recibi':d=>hecho(async()=>{ const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], antes={estado:r.estado,hist:r.hist||[]}, pe=p.estado;
-    const ops=[{t:'update',col:'reqs',id:d.id,data:{estado:'recibido',faltantes:[],hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
-    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,data:{estado:'en_ejecucion'}});
-    await enviarCampo(ops,'Material recibido.','',async()=>{ const o=[{t:'update',col:'reqs',id:d.id,data:antes}]; if(pe==='planeacion') o.push({t:'update',col:'proyectos',id:p.id,data:{estado:pe}}); await enviarCampo(o,'Se deshizo: el pedido sigue en camino.',''); }); }),
+  'c-recibi':d=>{ // se guarda a los 10 s: mientras tanto se puede deshacer sin escribir nada
+    const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], esp=Date.now()+10000;
+    const ops=[{t:'update',col:'reqs',id:d.id,espera:esp,data:{estado:'recibido',faltantes:[],hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
+    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,espera:esp,data:{estado:'en_ejecucion'}});
+    COLA.push(...ops); save('sodia-cola',COLA); pintar(true);
+    aviso('Material recibido.','',async()=>{ COLA=COLA.filter(o=>!ops.includes(o)); save('sodia-cola',COLA); aviso('Se deshizo: el pedido sigue en camino.'); });
+    setTimeout(vaciarCola,10100); },
   'f-add':d=>{ const f=UI.cf, ya=f.items.find(i=>i.c===d.c); if(ya){ya.on=true;ya.q=num(ya.q)+1;} else f.items.push({c:d.c,q:1,on:true}); f.q=''; f.nuevo=null; pintar(true); const el=document.querySelector(`[data-kq="${f.items.findIndex(i=>i.c===d.c)}"]`); if(el){el.focus();el.select&&el.select();} },
   'f-quitar':d=>{UI.cf.items.splice(+d.i,1);refrescarForm();},
   'f-nuevo':()=>{UI.cf.nuevo={n:UI.cf.q,u:'und',sim:null};UI.cf.q='';pintar(true);},
@@ -1201,6 +1346,7 @@ const ACC={
   'f-enviar':()=>hecho(enviarForm),
   'foto-x':d=>{UI.cf.fotos.splice(+d.i,1);const b=$('#fotobox');if(b)b.innerHTML=fotoPrev();refrescarFaltas();},
   'v-enviar':()=>hecho(enviarVisita),
+  'v-informe':d=>verInforme(d.id),
   'k-brk':()=>{UI.cf.brk.push({n:'',d:''});$('#brkbox').innerHTML=brkHtml();},
   'k-brk-x':d=>{UI.cf.brk.splice(+d.i,1);$('#brkbox').innerHTML=brkHtml();refrescarFaltas();},
   'a-falto':()=>hecho(async()=>{ const r=ST.reqs[UI.sel.almacen],p=proyDe(r);

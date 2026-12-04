@@ -1,0 +1,219 @@
+{
+ "clientes": [
+  "cliente_id",
+  "nombre",
+  "nit",
+  "contacto",
+  "telefono",
+  "correo",
+  "ciudad",
+  "activo"
+ ],
+ "tecnicos": [
+  "tecnico_id",
+  "nombre",
+  "zona",
+  "celular",
+  "correo",
+  "activo"
+ ],
+ "usuarios": [
+  "usuario_id",
+  "nombre",
+  "correo",
+  "rol",
+  "activo"
+ ],
+ "categorias": [
+  "categoria_id",
+  "nombre",
+  "prefijo_codigo"
+ ],
+ "materiales": [
+  "material_id",
+  "nombre",
+  "unidad",
+  "categoria_id",
+  "precio_ref",
+  "estado",
+  "creado_en"
+ ],
+ "tipos_trabajo": [
+  "tipo_id",
+  "nombre",
+  "unidad_medida",
+  "tamano_tipico"
+ ],
+ "kit_lineas": [
+  "kit_linea_id",
+  "tipo_id",
+  "material_id",
+  "cant_fija",
+  "cant_por_unidad",
+  "tamano_desde",
+  "tamano_hasta",
+  "se_suele_olvidar"
+ ],
+ "proveedores": [
+  "proveedor_id",
+  "nombre",
+  "nit",
+  "contacto",
+  "telefono",
+  "activo"
+ ],
+ "checklist_items": [
+  "item_id",
+  "texto",
+  "obligatorio",
+  "orden",
+  "activo"
+ ],
+ "proyectos": [
+  "proyecto_id",
+  "nombre",
+  "cliente_id",
+  "tipo_id",
+  "tamano",
+  "sitio",
+  "restriccion",
+  "tecnicos_requeridos",
+  "estado",
+  "montado_por",
+  "creado_en",
+  "actualizado_en"
+ ],
+ "proyecto_tecnicos": [
+  "proyecto_id",
+  "tecnico_id",
+  "rol"
+ ],
+ "requerimientos": [
+  "req_id",
+  "proyecto_id",
+  "estado",
+  "es_adicional",
+  "urgente",
+  "nota_tecnico",
+  "nota_devolucion",
+  "pedido_por",
+  "creado_en",
+  "aprobado_por",
+  "aprobado_en"
+ ],
+ "cotizaciones": [
+  "cotizacion_id",
+  "req_id",
+  "proveedor_id",
+  "valor",
+  "registrada_en",
+  "elegida"
+ ],
+ "despachos": [
+  "despacho_id",
+  "req_id",
+  "tipo",
+  "despachado_en",
+  "despachado_por"
+ ],
+ "recepciones": [
+  "recepcion_id",
+  "req_id",
+  "despacho_id",
+  "recibido_en",
+  "recibido_por",
+  "completo",
+  "nota"
+ ],
+ "items_nuevos": [
+  "item_nuevo_id",
+  "nombre_escrito",
+  "unidad",
+  "pedido_por",
+  "proyecto_id",
+  "creado_en",
+  "estado",
+  "material_parecido_id",
+  "material_destino_id",
+  "revisado_en"
+ ],
+ "requerimiento_items": [
+  "req_item_id",
+  "req_id",
+  "material_id",
+  "item_nuevo_id",
+  "cantidad_pedida",
+  "cantidad_aprobada"
+ ],
+ "recepcion_faltantes": [
+  "recepcion_id",
+  "req_item_id",
+  "cantidad_faltante"
+ ],
+ "visitas": [
+  "visita_id",
+  "proyecto_id",
+  "tecnico_id",
+  "fecha",
+  "avance_pct",
+  "nota",
+  "pendientes",
+  "novedades"
+ ],
+ "cierres": [
+  "cierre_id",
+  "proyecto_id",
+  "tecnico_id",
+  "enviado_en",
+  "estado",
+  "recibe_nombre",
+  "recibe_cargo",
+  "observaciones",
+  "nota_devolucion",
+  "revisado_en"
+ ],
+ "cierre_checklist": [
+  "cierre_id",
+  "item_id",
+  "cumple"
+ ],
+ "cierre_breakers": [
+  "breaker_id",
+  "cierre_id",
+  "numero",
+  "alimenta"
+ ],
+ "evidencias": [
+  "evidencia_id",
+  "tipo",
+  "proyecto_id",
+  "visita_id",
+  "cierre_id",
+  "nombre_archivo",
+  "archivo_id",
+  "url",
+  "subido_en"
+ ],
+ "eventos": [
+  "evento_id",
+  "entidad",
+  "entidad_id",
+  "accion",
+  "actor",
+  "ocurrido_en"
+ ],
+ "historial_obras": [
+  "obra_id",
+  "nombre",
+  "cliente_nombre",
+  "tipo_id",
+  "tamano",
+  "mes"
+ ],
+ "historial_items": [
+  "obra_id",
+  "material_id",
+  "fue_adicional",
+  "cantidad"
+ ]
+}

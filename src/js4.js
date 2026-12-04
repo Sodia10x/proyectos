@@ -12,7 +12,7 @@ function pintar(force){
    ${vacio?'<button class="btn sm pri" data-a="demo">Cargar datos de ejemplo</button>':''}`;
   if(MODO==='cargando'){ $('#app').innerHTML=FIJA==='campo'?`<div class="cshell">${hdr('SODIA Campo')}<div class="cb"><div class="empty">Cargando…</div></div></div>`:'<div class="empty">Cargando…</div>'; return; }
   if(MODO==='login'&&FIJA==='oficina'){ $('#app').innerHTML=`<div class="panel" style="max-width:480px;margin:40px auto">${loginMS('Oficina')}</div>`; return; }
-  if(vacio&&FIJA!=='campo'){ $('#app').innerHTML=`<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>${GRAPH_ON?'El Excel todavía no tiene proyectos':'La base del prototipo está vacía'}</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas y un cierre por revisar) para probar Campo y Oficina${GRAPH_ON?'. Quedan escritos en el Excel de OneDrive; luego puedes borrar esas filas':''}.</p><button class="btn pri" data-a="demo" ${UI.busy?'disabled':''}>Cargar datos de ejemplo</button>${UI.dbErr?`<div class="alert r">${esc(UI.dbErr)}</div>`:''}</div>`; return; }
+  if(vacio&&FIJA!=='campo'){ $('#app').innerHTML=`<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>${GRAPH_ON?'El Excel todavía no tiene proyectos':'La base del prototipo está vacía'}</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas y un cierre por revisar) para probar Campo y Oficina${GRAPH_ON?'. Quedan escritos en el Excel de OneDrive; luego puedes borrar esas filas':''}.</p>${GRAPH_ON?'':`<button class="btn pri" data-a="demo" ${UI.busy?'disabled':''}>Cargar datos de ejemplo</button>`}${UI.dbErr?`<div class="alert r">${esc(UI.dbErr)}</div>`:''}</div>`; return; }
   document.body.classList.toggle('app-campo',UI.vista==='campo'); document.body.classList.toggle('app-oficina',UI.vista==='oficina');
   $('#app').innerHTML=UI.vista==='campo'?campoShell():vOficina();
   if(UI.vista==='campo'&&UI.cs==='cierre') firmaInit();
@@ -51,7 +51,7 @@ async function enviarForm(){
 }
 async function enviarVisita(){ if(bloqueaFaltas()) return; const f=UI.cf;
   const vid=nextId('visitas','V-',4), p=get('proyectos')[f.pid], ops=[];
-  ops.push({t:'set',col:'visitas',id:vid,data:{id:vid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),avance:num(f.avance),nota:f.nota.trim(),fotos:sinFull(f.fotos)},fotos:(f.fotos||[]).map((x,i)=>({i,full:x.full,titulo:`${f.pid}_${vid}_foto${i+1}.jpg`}))});
+  ops.push({t:'set',col:'visitas',id:vid,data:{id:vid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),avance:num(f.avance),nota:f.nota.trim(),pendientes:(f.pendientes||'').trim(),novedades:(f.novedades||'').trim(),fotos:sinFull(f.fotos)},fotos:(f.fotos||[]).map((x,i)=>({i,full:x.full,titulo:`${f.pid}_${vid}_foto${i+1}.jpg`}))});
   if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:f.pid,data:{estado:'en_ejecucion'}});
   UI.cs='obra'; UI.cf=null; await enviarCampo(ops,'Reporte de visita enviado.',`SODIA · ${p.nombre}: ${tecN()} reportó ${num(f.avance)} % de avance.`); pintar(true); }
 async function enviarCierre(){ if(bloqueaFaltas()) return; const f=UI.cf, p=get('proyectos')[f.pid], brk=f.brk.filter(b=>b.n.trim()||b.d.trim());
@@ -145,12 +145,15 @@ const ACC={
   'c-pedir':()=>{UI.cf=nuevoForm('pedir',UI.cObra);UI.cs='form';pintar(true);},
   'c-fix':d=>{UI.cf=nuevoForm('fix',UI.cObra,d.id);UI.cs='form';pintar(true);},
   'c-agregar':d=>{UI.cf=nuevoForm('agregar',UI.cObra,d.id);UI.cs='form';pintar(true);},
-  'c-visita':()=>{const v=visitasDe(UI.cObra)[0];UI.cf={pid:UI.cObra,avance:Math.min(100,(v?num(v.avance):0)+10),nota:'',fotos:[]};UI.cs='visita';pintar(true);},
+  'c-visita':()=>{const v=visitasDe(UI.cObra)[0];UI.cf={pid:UI.cObra,avance:Math.min(100,(v?num(v.avance):0)+10),nota:'',pendientes:'',novedades:'',fotos:[]};UI.cs='visita';pintar(true);},
   'c-cierre':()=>{const old=get('cierres')[UI.cObra];UI.cf={pid:UI.cObra,fotos:[],check:{},brk:old&&old.breakers&&old.breakers.length?clone(old.breakers):[{n:'',d:''},{n:'',d:''},{n:'',d:''}],recibe:{nombre:'',cargo:''},firma:null,nota:''};UI.cs='cierre';pintar(true);},
-  'c-recibi':d=>hecho(async()=>{ const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], antes={estado:r.estado,hist:r.hist||[]}, pe=p.estado;
-    const ops=[{t:'update',col:'reqs',id:d.id,data:{estado:'recibido',faltantes:[],hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
-    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,data:{estado:'en_ejecucion'}});
-    await enviarCampo(ops,'Material recibido.','',async()=>{ const o=[{t:'update',col:'reqs',id:d.id,data:antes}]; if(pe==='planeacion') o.push({t:'update',col:'proyectos',id:p.id,data:{estado:pe}}); await enviarCampo(o,'Se deshizo: el pedido sigue en camino.',''); }); }),
+  'c-recibi':d=>{ // se guarda a los 10 s: mientras tanto se puede deshacer sin escribir nada
+    const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], esp=Date.now()+10000;
+    const ops=[{t:'update',col:'reqs',id:d.id,espera:esp,data:{estado:'recibido',faltantes:[],hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
+    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,espera:esp,data:{estado:'en_ejecucion'}});
+    COLA.push(...ops); save('sodia-cola',COLA); pintar(true);
+    aviso('Material recibido.','',async()=>{ COLA=COLA.filter(o=>!ops.includes(o)); save('sodia-cola',COLA); aviso('Se deshizo: el pedido sigue en camino.'); });
+    setTimeout(vaciarCola,10100); },
   'f-add':d=>{ const f=UI.cf, ya=f.items.find(i=>i.c===d.c); if(ya){ya.on=true;ya.q=num(ya.q)+1;} else f.items.push({c:d.c,q:1,on:true}); f.q=''; f.nuevo=null; pintar(true); const el=document.querySelector(`[data-kq="${f.items.findIndex(i=>i.c===d.c)}"]`); if(el){el.focus();el.select&&el.select();} },
   'f-quitar':d=>{UI.cf.items.splice(+d.i,1);refrescarForm();},
   'f-nuevo':()=>{UI.cf.nuevo={n:UI.cf.q,u:'und',sim:null};UI.cf.q='';pintar(true);},
@@ -163,6 +166,7 @@ const ACC={
   'f-enviar':()=>hecho(enviarForm),
   'foto-x':d=>{UI.cf.fotos.splice(+d.i,1);const b=$('#fotobox');if(b)b.innerHTML=fotoPrev();refrescarFaltas();},
   'v-enviar':()=>hecho(enviarVisita),
+  'v-informe':d=>verInforme(d.id),
   'k-brk':()=>{UI.cf.brk.push({n:'',d:''});$('#brkbox').innerHTML=brkHtml();},
   'k-brk-x':d=>{UI.cf.brk.splice(+d.i,1);$('#brkbox').innerHTML=brkHtml();refrescarFaltas();},
   'a-falto':()=>hecho(async()=>{ const r=ST.reqs[UI.sel.almacen],p=proyDe(r);

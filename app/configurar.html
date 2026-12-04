@@ -29,7 +29,7 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding
 (()=>{
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const GR='https://graph.microsoft.com/v1.0', SCOPES=['User.Read','Files.ReadWrite.All'];
-const TABLAS=['tProyectos','tRequerimientos','tVisitas','tCierres','tNuevos','tCatalogo','tKits','tTipos','tTecnicos','tHistorial'];
+const TABLAS=['clientes','tecnicos','usuarios','categorias','materiales','tipos_trabajo','kit_lineas','proveedores','checklist_items','proyectos','proyecto_tecnicos','requerimientos','requerimiento_items','cotizaciones','despachos','recepciones','recepcion_faltantes','items_nuevos','visitas','cierres','cierre_checklist','cierre_breakers','evidencias','eventos','historial_obras','historial_items'];
 const ini=window.SODIA_CONFIG||{}, guard=JSON.parse(sessionStorage.getItem('sodia-conf')||'{}');
 const S={clientId:guard.clientId||ini.clientId||'',tenantId:guard.tenantId||ini.tenantId||'',cuenta:null,libros:[],carpetas:[],libro:null,carpeta:null,tablas:null,err:'',busy:''};
 let M=null;
@@ -46,11 +46,11 @@ function pintar(){
   let h=paso1;
   if(S.cuenta){
     h+=`<div class="p"><h2><span class="n">2</span>Elige el Excel y la carpeta de fotos</h2>
-    <p class="mut">Busca en tu OneDrive el archivo <b>Base_Proyectos.xlsx</b> y la carpeta <b>Evidencias de obra</b>.</p>
+    <p class="mut">Busca en tu OneDrive el archivo <b>SODIA_BaseDatos.xlsx</b> y la carpeta <b>Evidencias de obra</b>.</p>
     <div class="bar"><button data-a="buscar" ${S.busy?'disabled':''}>Buscar en mi OneDrive</button></div>
     ${S.libros.length?`<label>Excel</label>${S.libros.map((x,i)=>`<button class="op" style="width:100%" data-a="libro" data-i="${i}" aria-pressed="${S.libro&&S.libro.id===x.id}"><span><b>${esc(x.name)}</b><br><span class="mut">${esc(x.ruta)}</span></span><span>${S.libro&&S.libro.id===x.id?'Elegido':'Elegir'}</span></button>`).join('')}`:''}
     ${S.carpetas.length?`<label>Carpeta de fotos</label>${S.carpetas.map((x,i)=>`<button class="op" style="width:100%" data-a="carpeta" data-i="${i}" aria-pressed="${S.carpeta&&S.carpeta.id===x.id}"><span><b>${esc(x.name)}</b><br><span class="mut">${esc(x.ruta)}</span></span><span>${S.carpeta&&S.carpeta.id===x.id?'Elegida':'Elegir'}</span></button>`).join('')}`:''}
-    ${S.tablas?(S.tablas.faltan.length?`<div class="er">Al Excel le faltan estas tablas: ${S.tablas.faltan.join(', ')}. Usa la plantilla Base_Proyectos.xlsx sin cambiarle los nombres de las tablas.</div>`:'<div class="ok">El Excel tiene las 10 tablas que necesita la app.</div>'):''}
+    ${S.tablas?(S.tablas.faltan.length?`<div class="er">Al Excel le faltan estas tablas: ${S.tablas.faltan.join(', ')}. Usa SODIA_BaseDatos.xlsx sin cambiarle los nombres de las tablas.</div>`:'<div class="ok">El Excel tiene las 26 tablas que necesita la app.</div>'):''}
     </div>`;
     if(S.libro&&S.carpeta&&S.tablas&&!S.tablas.faltan.length){
       const txt=`window.SODIA_CONFIG = {\n  clientId: '${S.clientId}',\n  tenantId: '${S.tenantId}',\n  driveId: '${S.libro.driveId}',\n  workbookId: '${S.libro.id}',\n  fotosId: '${S.carpeta.id}'\n};\n`;
@@ -75,10 +75,10 @@ const ACC={
     try{ await msalListo(); await M.loginRedirect({scopes:SCOPES,prompt:'select_account'}); }catch(e){ S.err='No se pudo abrir el inicio de sesión: '+(e.errorMessage||e.message||e); pintar(); } },
   salir:()=>M.logoutRedirect(),
   buscar:async()=>{ S.busy='Buscando…'; S.err=''; pintar();
-    try{ const [a,b]=await Promise.all([g(`/me/drive/root/search(q='Base_Proyectos')?$top=25`),g(`/me/drive/root/search(q='Evidencias')?$top=25`)]);
+    try{ const [a,b]=await Promise.all([g(`/me/drive/root/search(q='SODIA_BaseDatos')?$top=25`),g(`/me/drive/root/search(q='Evidencias')?$top=25`)]);
       S.libros=(a.value||[]).filter(x=>x.file&&/\.xlsx$/i.test(x.name)).map(x=>({id:x.id,name:x.name,driveId:x.parentReference.driveId,ruta:ruta(x)}));
       S.carpetas=(b.value||[]).filter(x=>x.folder).map(x=>({id:x.id,name:x.name,driveId:x.parentReference.driveId,ruta:ruta(x)}));
-      if(!S.libros.length) S.err='No encontré ningún Base_Proyectos.xlsx en tu OneDrive. Súbelo primero (puede tardar un minuto en aparecer en la búsqueda).';
+      if(!S.libros.length) S.err='No encontré SODIA_BaseDatos.xlsx en tu OneDrive. Súbelo primero (puede tardar un minuto en aparecer en la búsqueda).';
       else if(!S.carpetas.length) S.err='No encontré la carpeta Evidencias de obra. Créala junto al Excel.';
       if(S.libros.length===1) await ACC.libro({i:0},true); if(S.carpetas.length===1) S.carpeta=S.carpetas[0];
     }catch(e){ S.err=e.message; } S.busy=''; pintar(); },
