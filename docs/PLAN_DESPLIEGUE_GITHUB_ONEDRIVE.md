@@ -1,3 +1,5 @@
+> **Actualización 4-dic-2026:** la conexión ya está construida. El paso a paso vigente es `GUIA_CONEXION_ONEDRIVE.md` (piloto en el OneDrive de 10X; luego se migra a SODIA).
+
 # Plan de despliegue: GitHub Pages + OneDrive (Microsoft 365 de SODIA)
 
 ## Arquitectura

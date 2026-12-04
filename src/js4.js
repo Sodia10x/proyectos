@@ -3,18 +3,27 @@ function escribiendo(){ const a=document.activeElement; return !!(a&&a.closest&&
 function pintar(force){
   if(!force&&escribiendo()){ UI.dirty=true; return; } UI.dirty=false;
   document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===UI.vista)));
+  if(FIJA==='oficina') $('.sw').innerHTML=hstat();
   const vacio=MODO==='vivo'&&loaded.has('proyectos')&&!Object.keys(ST.proyectos).length;
   $('#note').innerHTML=`<span class="pill"><i class="dot ${MODO==='vivo'?'on':MODO==='local'?'off':'wait'}"></i>${MODO==='vivo'?'Base compartida en vivo':MODO==='local'?(FIJA?'Muestra':'Vista previa: sin base compartida'):'Conectando…'}</span>
    <span>${MODO==='vivo'?'Lo que registra <b>Campo</b> aparece en <b>Oficina</b> al instante (ábrelos en dos pestañas o dos equipos).':MODO==='local'?(FIJA?'Versión de muestra con datos de ejemplo: los cambios no se guardan. En producción se guardan en OneDrive.':'Los cambios se pierden al recargar. Ábrelo desde claude.ai para guardar.'):''}</span>
    ${FIJA?'':`<span class="pill"><i class="dot ${MCP?'on':'off'}"></i>${MCP?'Google Drive para fotos y Sheets':'Google Drive no disponible aquí'}</span>`}
    ${UI.lento?'<span class="pill"><i class="dot wait"></i>La base tarda en responder; lo que ves puede estar desactualizado</span>':''}${UI.dbErr?`<span class="pill"><i class="dot off"></i>${esc(UI.dbErr)}</span>`:''}${UI.busy?`<span class="pill"><i class="dot wait"></i>${esc(UI.busy)}</span>`:''}
    ${vacio?'<button class="btn sm pri" data-a="demo">Cargar datos de ejemplo</button>':''}`;
-  if(MODO==='cargando'){ $('#app').innerHTML='<div class="empty">Conectando con la base del prototipo…</div>'; return; }
-  if(vacio){ $('#app').innerHTML='<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>La base del prototipo está vacía</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas con fotos y un cierre por revisar) para probar Campo y Oficina.</p><button class="btn pri" data-a="demo">Cargar datos de ejemplo</button></div>'; return; }
-  $('#app').innerHTML=UI.vista==='campo'?vCampo():vOficina();
+  if(MODO==='cargando'){ $('#app').innerHTML=FIJA==='campo'?`<div class="cshell">${hdr('SODIA Campo')}<div class="cb"><div class="empty">Cargando…</div></div></div>`:'<div class="empty">Cargando…</div>'; return; }
+  if(MODO==='login'&&FIJA==='oficina'){ $('#app').innerHTML=`<div class="panel" style="max-width:480px;margin:40px auto">${loginMS('Oficina')}</div>`; return; }
+  if(vacio&&FIJA!=='campo'){ $('#app').innerHTML=`<div class="panel" style="max-width:620px;margin:30px auto;text-align:center"><h3>${GRAPH_ON?'El Excel todavía no tiene proyectos':'La base del prototipo está vacía'}</h3><p class="muted">Carga los datos de ejemplo de SODIA (8 proyectos, 9 requerimientos, visitas y un cierre por revisar) para probar Campo y Oficina${GRAPH_ON?'. Quedan escritos en el Excel de OneDrive; luego puedes borrar esas filas':''}.</p><button class="btn pri" data-a="demo" ${UI.busy?'disabled':''}>Cargar datos de ejemplo</button>${UI.dbErr?`<div class="alert r">${esc(UI.dbErr)}</div>`:''}</div>`; return; }
+  document.body.classList.toggle('app-campo',UI.vista==='campo'); document.body.classList.toggle('app-oficina',UI.vista==='oficina');
+  $('#app').innerHTML=UI.vista==='campo'?campoShell():vOficina();
   if(UI.vista==='campo'&&UI.cs==='cierre') firmaInit();
   if(UI.vista==='oficina'&&UI.rol==='gerencia') curva();
+  if(GRAPH_ON) cargarImgs();
 }
+function hstat(){ const nm=CUENTA&&(CUENTA.name||CUENTA.username);
+  if(!GRAPH_ON) return `<span class="hstat"><span>Muestra con datos de ejemplo · los cambios no se guardan</span><a class="ib" href="campo.html">Ir a Campo</a></span>`;
+  if(MODO!=='vivo') return '<span class="hstat"></span>';
+  return `<span class="hstat"><span><i class="dot ${UI.dbErr?'off':'on'}"></i> ${UI.dbErr?esc(UI.dbErr):'Excel en OneDrive · '+(UI.leido?hace(UI.leido):'…')}</span>${UI.busy?`<span>${esc(UI.busy)}</span>`:''}
+   <button class="ib" data-a="refrescar">Actualizar</button>${nm?`<span>${esc(nm)}</span>`:''}<button class="ib" data-a="salir">Salir</button></span>`; }
 document.addEventListener('focusout',()=>setTimeout(()=>{ if(UI.dirty&&!escribiendo()) pintar(); },60));
 
 /* ================= Acciones ================= */
@@ -23,9 +32,8 @@ const tecN=()=>tecNom(UI.tec);
 async function hecho(fn){ try{ await fn(); }catch(e){ aviso(errTxt(e)); } pintar(true); }
 
 async function enviarForm(){
+  if(bloqueaFaltas()) return;
   const f=UI.cf, it=f.items.filter(i=>i.on&&num(i.q)>0);
-  if(f.modo==='montar'){ const p=f.p; if(!p.nombre.trim()||!p.cliente.trim()) return aviso('Escribe el nombre del proyecto y el cliente.'); if(!(num(p.tam)>0)) return aviso('Escribe la cantidad de '+uni(p.tipo)+'.'); }
-  if(!it.length) return aviso('Marca al menos un material.');
   const ops=[], pid=f.modo==='montar'?nextId('proyectos','P-2026-',3):f.pid, t=nowISO();
   if(f.modo==='montar'){ const p=f.p; ops.push({t:'set',col:'proyectos',id:pid,data:{id:pid,nombre:p.nombre.trim(),cliente:p.cliente.trim(),tipo:p.tipo,tam:num(p.tam),sitio:p.sitio.trim()||'Por definir',restriccion:p.restriccion.trim(),nTec:Math.max(1,num(p.nTec)),tecnicos:[UI.tec],estado:'planeacion',creado:t,montadoPor:tecN()}}); }
   const tmp=it.filter(i=>String(i.c).startsWith('TMP:')), nids=idsSeguidos('nuevos','N-',3,tmp.length);
@@ -41,19 +49,24 @@ async function enviarForm(){
     await enviarCampo(ops,f.modo==='fix'?`${f.rid} reenviado al ingeniero.`:`${f.rid} actualizado.`,f.modo==='fix'?`SODIA · ${f.rid} corregido por ${tecN()}, listo para revisar.`:''); }
   pintar(true);
 }
-async function enviarVisita(){ const f=UI.cf; if(!f.nota.trim()&&!(f.fotos||[]).length) return aviso('Escribe qué se hizo o agrega una foto.');
+async function enviarVisita(){ if(bloqueaFaltas()) return; const f=UI.cf;
   const vid=nextId('visitas','V-',4), p=get('proyectos')[f.pid], ops=[];
   ops.push({t:'set',col:'visitas',id:vid,data:{id:vid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),avance:num(f.avance),nota:f.nota.trim(),fotos:sinFull(f.fotos)},fotos:(f.fotos||[]).map((x,i)=>({i,full:x.full,titulo:`${f.pid}_${vid}_foto${i+1}.jpg`}))});
   if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:f.pid,data:{estado:'en_ejecucion'}});
   UI.cs='obra'; UI.cf=null; await enviarCampo(ops,'Reporte de visita enviado.',`SODIA · ${p.nombre}: ${tecN()} reportó ${num(f.avance)} % de avance.`); pintar(true); }
-async function enviarCierre(){ const f=UI.cf, p=get('proyectos')[f.pid];
-  if(!(f.fotos||[]).length) return aviso('Agrega al menos una foto del trabajo terminado.');
-  const falta=Object.keys(CHECK).filter(k=>!f.check[k]); if(falta.length) return aviso('Falta marcar el chequeo: '+CHECK[falta[0]].toLowerCase()+'.');
-  const brk=f.brk.filter(b=>b.n.trim()||b.d.trim()); if(['tablero','ups'].includes(p.tipo)&&!brk.length) return aviso('Identifica al menos un breaker y qué alimenta.');
-  if(!f.recibe.nombre.trim()) return aviso('Escribe quién recibe la obra.'); if(!f.firma) return aviso('Falta la firma de quien recibe.');
+async function enviarCierre(){ if(bloqueaFaltas()) return; const f=UI.cf, p=get('proyectos')[f.pid], brk=f.brk.filter(b=>b.n.trim()||b.d.trim());
   const ops=[{t:'set',col:'cierres',id:f.pid,data:{id:f.pid,proyecto:f.pid,tecnico:tecN(),fecha:nowISO(),estado:'por_revisar',checklist:Object.assign({},f.check),breakers:brk,recibe:{nombre:f.recibe.nombre.trim(),cargo:f.recibe.cargo.trim()},nota:f.nota.trim(),firma:f.firma,fotos:sinFull(f.fotos)},fotos:f.fotos.map((x,i)=>({i,full:x.full,titulo:`${f.pid}_cierre_foto${i+1}.jpg`}))},
     {t:'update',col:'proyectos',id:f.pid,data:{estado:'entregado'}}];
   UI.cs='obra'; UI.cf=null; await enviarCampo(ops,'Cierre enviado a coordinación.',`SODIA · ${p.nombre} (${p.cliente}): ${tecN()} envió el cierre de obra para revisar.`); pintar(true); }
+
+async function enviarRecibo(){ const f=UI.cf, r=get('reqs')[f.rid], p=get('proyectos')[r.proyecto];
+  const falt=f.items.map(i=>({c:i.c,q:Math.max(0,num(i.q)-(i.ok?num(i.qr):0))})).filter(i=>i.q>0);
+  const ops=[{t:'update',col:'reqs',id:f.rid,data:falt.length?{estado:'incompleto',faltantes:falt,notaRecibo:f.nota.trim(),hist:[...(r.hist||[]),hist(`Recibió incompleto: faltan ${falt.length} ítem(s)`,tecN())]}
+    :{estado:'recibido',faltantes:[],notaRecibo:f.nota.trim(),hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
+  if(p&&p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,data:{estado:'en_ejecucion'}});
+  UI.cs='obra'; UI.cf=null;
+  await enviarCampo(ops,falt.length?'Listo: almacén ya sabe qué faltó.':'Material recibido.',falt.length?`SODIA · ${p?p.nombre:r.proyecto}\n${tecN()} recibió incompleto el pedido ${r.id}. Faltó: ${falt.map(i=>mat(i).n+' ('+i.q+' '+mat(i).u+')').join(', ')}`:'');
+  pintar(true); }
 
 async function exportar(){ UI.busy='Exportando a Google Sheets…'; UI.exp=null; pintar(true);
   try{ const X=await xlsxLib(), wb=X.utils.book_new(), add=(n,rows)=>{const ws=X.utils.aoa_to_sheet(rows); ws['!cols']=rows[0].map((_,j)=>({wch:Math.min(48,Math.max(10,...rows.map(r=>String(r[j]??'').length)))})); X.utils.book_append_sheet(wb,ws,n);};
@@ -103,6 +116,7 @@ async function sincronizar(){ UI.busy='Leyendo el Sheet base…'; UI.sync=null; 
   UI.busy=''; pintar(true); }
 
 async function cargarDemo(borrar){ UI.busy='Cargando datos de ejemplo…'; pintar(true);
+  if(GRAPH_ON){ try{ await gCargarDemo(); aviso('Datos de ejemplo escritos en el Excel.'); }catch(e){ aviso(errTxt(e)); } UI.busy=''; pintar(true); return; }
   try{ if(borrar&&DB){ for(const c of COLS) for(const id of Object.keys(ST[c])) await DB.collection(c).doc(id).delete(); }
     for(const [c,id,d] of seedDocs()) await escribir(c,id,d,'set');
     COLA=[]; save('sodia-cola',COLA); UI.ed={}; UI.sel={}; aviso('Datos de ejemplo cargados.'); }
@@ -111,12 +125,18 @@ async function cargarDemo(borrar){ UI.busy='Cargando datos de ejemplo…'; pinta
 const ACC={
   vista:d=>{UI.vista=d.v; try{history.replaceState(null,'','#'+d.v);}catch(e){} pintar(true);},
   'aviso-x':()=>{UI.aviso=null;pintarToast();},
+  undo:()=>{ const a=UI.aviso; UI.aviso=null; pintarToast(); if(a&&a.undo) hecho(a.undo); },
+  'login-ms':()=>{ UI.authErr=''; loginMs().catch(e=>{UI.authErr='No se pudo abrir el inicio de sesión: '+((e&&e.message)||e);pintar(true);}); },
+  refrescar:()=>{ if(GRAPH_ON){ UI.busy='Actualizando…'; pintar(true); gLeer(true).then(()=>{UI.busy='';autoTec();pintar(true);}); } },
+  'c-pend':()=>{UI.cs='pend';UI.cf=null;pintar(true);},
+  'c-falta':d=>{ const r=get('reqs')[d.id]; UI.cf={rid:d.id,items:(r.items||[]).map(i=>({c:i.c,q:num(i.q),qr:num(i.q),ok:true})),nota:''}; UI.cs='recibir'; pintar(true); },
+  'r-enviar':()=>hecho(enviarRecibo),
   demo:()=>cargarDemo(false),
   // campo
-  who:d=>{UI.pinSel=d.id;UI.pin='';UI.pinErr=false;pintar(true);},
+  who:d=>{ if(GRAPH_ON){ UI.tec=d.id; save('sodia-tec',d.id); UI.cs='home'; pintar(true); return; } UI.pinSel=d.id;UI.pin='';UI.pinErr=false;pintar(true);},
   pin:d=>{ if(UI.pin.length>=4)return; UI.pin+=d.k; UI.pinErr=false; if(UI.pin.length===4){ if(UI.pin==='1234'){UI.tec=UI.pinSel;UI.pinSel=null;UI.cs='home';} else {UI.pinErr=true;} UI.pin=''; } pintar(true);},
   'pin-del':()=>{UI.pin=UI.pin.slice(0,-1);pintar(true);}, 'pin-back':()=>{UI.pinSel=null;UI.pin='';pintar(true);},
-  salir:()=>{UI.tec=null;UI.cs='home';UI.cf=null;pintar(true);},
+  salir:()=>{ if(GRAPH_ON){ if(COLA.length) return aviso(`Antes de salir hay que enviar ${COLA.length} registro(s) pendiente(s). Espera a tener señal.`); logoutMs(); return; } UI.tec=null;UI.cs='home';UI.cf=null;pintar(true);},
   senal:()=>{UI.sinSenal=!UI.sinSenal; pintar(true); if(!UI.sinSenal) vaciarCola();},
   cola:()=>vaciarCola(),
   'c-home':()=>{UI.cs='home';UI.cf=null;pintar(true);},
@@ -127,8 +147,10 @@ const ACC={
   'c-agregar':d=>{UI.cf=nuevoForm('agregar',UI.cObra,d.id);UI.cs='form';pintar(true);},
   'c-visita':()=>{const v=visitasDe(UI.cObra)[0];UI.cf={pid:UI.cObra,avance:Math.min(100,(v?num(v.avance):0)+10),nota:'',fotos:[]};UI.cs='visita';pintar(true);},
   'c-cierre':()=>{const old=get('cierres')[UI.cObra];UI.cf={pid:UI.cObra,fotos:[],check:{},brk:old&&old.breakers&&old.breakers.length?clone(old.breakers):[{n:'',d:''},{n:'',d:''},{n:'',d:''}],recibe:{nombre:'',cargo:''},firma:null,nota:''};UI.cs='cierre';pintar(true);},
-  'c-recibi':d=>hecho(async()=>{ const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], ops=[{t:'update',col:'reqs',id:d.id,data:{estado:'recibido',hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
-    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,data:{estado:'en_ejecucion'}}); await enviarCampo(ops,`${d.id}: material recibido.`,''); }),
+  'c-recibi':d=>hecho(async()=>{ const r=get('reqs')[d.id], p=get('proyectos')[r.proyecto], antes={estado:r.estado,hist:r.hist||[]}, pe=p.estado;
+    const ops=[{t:'update',col:'reqs',id:d.id,data:{estado:'recibido',faltantes:[],hist:[...(r.hist||[]),hist('Confirmó que recibió el material',tecN())]}}];
+    if(p.estado==='planeacion') ops.push({t:'update',col:'proyectos',id:p.id,data:{estado:'en_ejecucion'}});
+    await enviarCampo(ops,'Material recibido.','',async()=>{ const o=[{t:'update',col:'reqs',id:d.id,data:antes}]; if(pe==='planeacion') o.push({t:'update',col:'proyectos',id:p.id,data:{estado:pe}}); await enviarCampo(o,'Se deshizo: el pedido sigue en camino.',''); }); }),
   'f-add':d=>{ const f=UI.cf, ya=f.items.find(i=>i.c===d.c); if(ya){ya.on=true;ya.q=num(ya.q)+1;} else f.items.push({c:d.c,q:1,on:true}); f.q=''; f.nuevo=null; pintar(true); const el=document.querySelector(`[data-kq="${f.items.findIndex(i=>i.c===d.c)}"]`); if(el){el.focus();el.select&&el.select();} },
   'f-quitar':d=>{UI.cf.items.splice(+d.i,1);refrescarForm();},
   'f-nuevo':()=>{UI.cf.nuevo={n:UI.cf.q,u:'und',sim:null};UI.cf.q='';pintar(true);},
@@ -139,11 +161,14 @@ const ACC={
   'f-sug':d=>{const f=UI.cf,s=analisisForm(f).sug.find(x=>sugKey(x)===d.k); if(s){ if(s.k==='ajustar'){const i=f.items.find(x=>x.c===s.c);if(i)i.q=s.q;} else aplicarSug(f.items,s);} refrescarForm();},
   'f-desc':d=>{UI.cf.descartes.push(d.k);refrescarForm();},
   'f-enviar':()=>hecho(enviarForm),
-  'foto-x':d=>{UI.cf.fotos.splice(+d.i,1);const b=$('#fotobox');if(b)b.innerHTML=fotoPrev();},
+  'foto-x':d=>{UI.cf.fotos.splice(+d.i,1);const b=$('#fotobox');if(b)b.innerHTML=fotoPrev();refrescarFaltas();},
   'v-enviar':()=>hecho(enviarVisita),
   'k-brk':()=>{UI.cf.brk.push({n:'',d:''});$('#brkbox').innerHTML=brkHtml();},
-  'k-brk-x':d=>{UI.cf.brk.splice(+d.i,1);$('#brkbox').innerHTML=brkHtml();},
-  'k-firma-x':()=>{UI.cf.firma=null;const c=$('#sig');if(c&&c.getContext){try{c.getContext('2d').clearRect(0,0,c.width,c.height);}catch(e){}}},
+  'k-brk-x':d=>{UI.cf.brk.splice(+d.i,1);$('#brkbox').innerHTML=brkHtml();refrescarFaltas();},
+  'a-falto':()=>hecho(async()=>{ const r=ST.reqs[UI.sel.almacen],p=proyDe(r);
+    await escribir('reqs',r.id,{estado:'despachado',faltantes:[],hist:[...(r.hist||[]),hist('Despachó lo que faltó','Almacén')]},'update');
+    aviso(`Lo que faltó del pedido ${r.id} va en camino.`,`SODIA · ${p.nombre}\n${r.por}: lo que faltó del pedido ${r.id} va en camino. Confírmalo en la app cuando llegue.`); }),
+  'k-firma-x':()=>{UI.cf.firma=null;const c=$('#sig');if(c&&c.getContext){try{c.getContext('2d').clearRect(0,0,c.width,c.height);}catch(e){}} const w=$('#sigw'); if(w) w.classList.remove('on'); refrescarFaltas();},
   'k-enviar':()=>hecho(enviarCierre),
   // oficina
   rol:d=>{UI.rol=d.r;UI.dev=null;pintar(true);},
@@ -180,18 +205,20 @@ const ACC={
   'n-val-abrir':d=>{const n=ST.nuevos[d.id];const pr=parecidos(n.n)[0];UI.val={id:d.id,n:n.n.replace(/\s+/g,' ').trim(),u:n.u,cat:pr?pr.m.cat:(CATL[0]||{}).cat,p:''};pintar(true);},
   'n-val-x':()=>{UI.val=null;pintar(true);},
   'n-validar':()=>hecho(async()=>{ const v=UI.val; if(!v.n.trim()) return aviso('Escribe el nombre.'); const c=sigCodigo(v.cat), items=[...CATL,{c,n:v.n.trim(),u:v.u.trim()||'und',cat:v.cat,p:num(v.p)}];
-    await escribir('config','catalogo',{items,fuente:FUENTE,at:nowISO()},'set'); await escribir('nuevos',v.id,{estado:'validado',destino:c,revisado:nowISO()},'update'); if(!DB){CATL=items;rebuild();} UI.val=null; aviso(`Agregado al catálogo como ${c}. Recuerda pasarlo también al Sheet base.`); })
+    await escribir('config','catalogo',{items,fuente:FUENTE,at:nowISO()},'set'); await escribir('nuevos',v.id,{estado:'validado',destino:c,revisado:nowISO()},'update'); if(!DB){CATL=items;rebuild();} UI.val=null; aviso(`Agregado al catálogo como ${c}.${GRAPH_ON?' Quedó en la hoja Catálogo del Excel.':''}`); })
 };
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const f=ACC[b.dataset.a]; if(f){ e.preventDefault(); f(b.dataset); } });
 document.addEventListener('input',e=>{ const t=e.target, d=t.dataset, f=UI.cf;
-  if(d.fp!==undefined&&f){ f.p[d.fp]=t.value; if(d.fp==='tam'){ const extra=f.items.filter(i=>!i.kit); f.items=kitPara(f.p.tipo,num(t.value)||1).map(k=>({c:k.c,q:k.q,on:true,olv:k.olv,kit:true})).concat(extra); refrescarForm(); } }
+  if(d.fp!==undefined&&f){ f.p[d.fp]=t.value; if(d.fp==='tam'){ const extra=f.items.filter(i=>!i.kit); f.items=kitPara(f.p.tipo,num(t.value)||1).map(k=>({c:k.c,q:k.q,on:true,olv:k.olv,kit:true})).concat(extra); refrescarForm(); } else refrescarFaltas(); }
+  else if(d.rq!==undefined&&f){ f.items[+d.rq].qr=t.value; }
+  else if(d.rn&&f) f.nota=t.value;
   else if(d.ff==='q'&&f){ f.q=t.value; const b=$('#resbox'); if(b) b.innerHTML=resHtml(); }
   else if(d.ff==='nota'&&f) f.nota=t.value;
   else if(d.fn!==undefined&&f&&f.nuevo) f.nuevo[d.fn]=t.value;
-  else if(d.kq!==undefined&&f){ f.items[+d.kq].q=t.value; const b=$('#prebox'); if(b) b.innerHTML=preHtml(); }
-  else if(d.fv!==undefined&&f){ f[d.fv]=t.value; if(d.fv==='avance'){const l=$('#v-avt');if(l)l.textContent=t.value+' %';} }
-  else if(d.fr!==undefined&&f) f.recibe[d.fr]=t.value;
-  else if(d.fb!==undefined&&f) f.brk[+d.fb][d.bk]=t.value;
+  else if(d.kq!==undefined&&f){ f.items[+d.kq].q=t.value; const b=$('#prebox'); if(b) b.innerHTML=preHtml(); refrescarFaltas(); }
+  else if(d.fv!==undefined&&f){ f[d.fv]=t.value; if(d.fv==='avance'){const l=$('#v-avt');if(l)l.textContent=t.value+' %';} else refrescarFaltas(); }
+  else if(d.fr!==undefined&&f){ f.recibe[d.fr]=t.value; refrescarFaltas(); }
+  else if(d.fb!==undefined&&f){ f.brk[+d.fb][d.bk]=t.value; refrescarFaltas(); }
   else if(d.eq!==undefined){ const e2=edDe(ST.reqs[UI.sel.ingeniero]); e2.items[+d.eq].q=t.value; const tt=$('#eq-total'); if(tt) tt.innerHTML='<b>'+money(costo(e2.items))+'</b>'; const ap=$('#eq-ap'); if(ap){const n=diferencias(ST.reqs[UI.sel.ingeniero].items,e2.items.filter(i=>num(i.q)>0)).length; ap.textContent='Aprobar'+(n?` con ${n} ajuste${n>1?'s':''}`:'');} }
   else if(d.eqq){ const e2=edDe(ST.reqs[UI.sel.ingeniero]); e2.q=t.value; const b=$('#eqres'); if(b) b.innerHTML=eqRes(e2); }
   else if(d.devnota) UI.devNota=t.value;
@@ -204,21 +231,23 @@ document.addEventListener('change',async e=>{ const t=e.target, d=t.dataset, f=U
   else if(d.ki!==undefined&&f){ f.items[+d.ki].on=t.checked; refrescarForm(); }
   else if(d.ff==='urgente'&&f) f.urgente=t.checked;
   else if(d.fn==='n'&&f&&f.nuevo&&f.nuevo.sim){ f.nuevo.sim=null; refrescarForm(); }
-  else if(d.fk!==undefined&&f) f.check[d.fk]=t.checked;
+  else if(d.fk!==undefined&&f){ f.check[d.fk]=t.checked; refrescarFaltas(); }
+  else if(d.rk!==undefined&&f){ f.items[+d.rk].ok=t.checked; }
   else if(d.vf==='cat'&&UI.val){ UI.val.cat=t.value; pintar(true); }
-  else if(d.ffoto&&f){ const files=[...(t.files||[])].slice(0,6); for(const file of files){ try{ f.fotos.push(await procesarFoto(file)); }catch(err){ aviso('No se pudo leer una foto.'); } } t.value=''; const b=$('#fotobox'); if(b) b.innerHTML=fotoPrev(); }
+  else if(d.ffoto&&f){ const files=[...(t.files||[])].slice(0,6); for(const file of files){ try{ f.fotos.push(await procesarFoto(file)); }catch(err){ aviso('No se pudo leer una foto.'); } } t.value=''; const b=$('#fotobox'); if(b) b.innerHTML=fotoPrev(); refrescarFaltas(); }
 });
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if((h==='campo'||h==='oficina')&&h!==UI.vista){UI.vista=h;pintar(true);} });
 
 /* ================= Arranque ================= */
 async function boot(){
   const h=location.hash.slice(1); UI.vista=FIJA||((h==='campo'||h==='oficina')?h:(window.innerWidth<760?'campo':'oficina'));
-  if(FIJA){ const otra=FIJA==='campo'?'oficina':'campo'; document.title='SODIA '+(FIJA==='campo'?'Campo':'Oficina');
-    $('.sw').innerHTML=`<a class="btn sm" style="background:#2e353f;color:#fff;border-color:#2e353f;display:inline-flex;align-items:center" href="${otra}.html">Ir a ${otra==='campo'?'Campo · técnico':'Oficina'}</a>`;
-    $('.top h1').textContent=FIJA==='campo'?'Campo · técnico':'Oficina · control de proyectos'; }
+  if(FIJA){ document.title='SODIA '+(FIJA==='campo'?'Campo':'Oficina'); document.body.classList.add('app','app-'+FIJA);
+    $('.top h1').textContent=FIJA==='campo'?'SODIA Campo':'Oficina · control de proyectos'; const sb=$('.top .sub'); if(sb) sb.textContent='Ingeniero · almacén · coordinación · gerencia';
+    if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }
   pintar(true);
   const cl=window.claude;
-  if(cl&&typeof cl.use==='function'){
+  if(GRAPH_ON){ if(!(await gBoot())) return; }
+  else if(cl&&typeof cl.use==='function'){
     try{ DB=await cl.use('db'); }catch(e){ DB=null; }
     try{ MCP=await cl.use('mcp'); if(MCP){ try{ const lt=await MCP.listTools(); FILEARGS=!!(lt&&lt.fileArgs); }catch(e){} } }catch(e){ MCP=null; }
   }
@@ -227,6 +256,7 @@ async function boot(){
   COLS.forEach(c=>DB.collection(c).onSnapshot(s=>{ const m={}; s.docs.forEach(x=>{m[x.id]=x.data();}); ST[c]=m; if(!s.metadata||!s.metadata.fromCache) loaded.add(c);
       if(c==='config') applyConfig(); if(loaded.size===COLS.length){clearTimeout(tm);UI.lento=false;} pintar(); },
     err=>{ UI.dbErr=errTxt(err); loaded.add(c); pintar(); }));
+  if(GRAPH_ON) gArrancar();
   window.addEventListener('online',()=>{pintar(true);vaciarCola();}); window.addEventListener('offline',()=>pintar(true));
   if(COLA.length) setTimeout(vaciarCola,2000);
 }

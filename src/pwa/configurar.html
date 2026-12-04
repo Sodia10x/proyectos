@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SODIA · Conectar con OneDrive</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&family=Teko:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#11151a);--card:light-dark(#fff,#1a2027);--ink:light-dark(#1F242C,#e8ecf0);--mut:light-dark(#5b6168,#a3adb7);--line:light-dark(#dbe2d6,#2d3640);--g:#2F7A22;--r:light-dark(#c4291c,#ff7f73);--gs:light-dark(#e6f3df,#1c3220);--rs:light-dark(#fbe7e4,#3a1d1b)}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+main{width:min(760px,100%);margin:0 auto;padding:24px 18px 60px}
+h1{font-family:Teko,Rubik,sans-serif;font-size:38px;line-height:1;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;font-weight:600;margin-right:8px}
+label{display:block;font-weight:500;margin:10px 0 4px}input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:500}button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mut{color:var(--mut);font-size:14px}
+.ok{background:var(--gs);border-radius:10px;padding:10px 12px;margin-top:10px}.er{background:var(--rs);color:var(--r);border-radius:10px;padding:10px 12px;margin-top:10px}
+.op{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:6px}
+.op[aria-pressed=true]{border-color:var(--g);background:var(--gs)}
+pre{background:#1F242C;color:#e8ecf0;border-radius:10px;padding:14px;overflow:auto;font-size:14px}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 4px}
+</style></head><body><main>
+<h1>Conectar SODIA con OneDrive</h1>
+<p class="mut">Esta página la usa solo quien administra el piloto, una vez. Al final te entrega el contenido del archivo <code>app/config.js</code>.</p>
+<div id="raiz"></div>
+</main>
+<script src="config.js" onerror="window.SODIA_CONFIG={}"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GR='https://graph.microsoft.com/v1.0', SCOPES=['User.Read','Files.ReadWrite.All'];
+const TABLAS=['tProyectos','tRequerimientos','tVisitas','tCierres','tNuevos','tCatalogo','tKits','tTipos','tTecnicos','tHistorial'];
+const ini=window.SODIA_CONFIG||{}, guard=JSON.parse(sessionStorage.getItem('sodia-conf')||'{}');
+const S={clientId:guard.clientId||ini.clientId||'',tenantId:guard.tenantId||ini.tenantId||'',cuenta:null,libros:[],carpetas:[],libro:null,carpeta:null,tablas:null,err:'',busy:''};
+let M=null;
+function cargar(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
+async function tk(){ try{ return (await M.acquireTokenSilent({scopes:SCOPES,account:S.cuenta})).accessToken; }catch(e){ await M.acquireTokenRedirect({scopes:SCOPES}); } }
+async function g(path,op){ const r=await fetch(GR+path,Object.assign({headers:{Authorization:'Bearer '+await tk()}},op||{})); const j=await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j&&j.error&&j.error.message)||('Error '+r.status)); return j; }
+function pintar(){
+  const paso1=`<div class="p"><h2><span class="n">1</span>Datos del registro en Azure</h2>
+   <p class="mut">Los copias de la página <b>Información general</b> de la aplicación registrada en <b>portal.azure.com → Microsoft Entra ID → Registros de aplicaciones</b>.</p>
+   <label for="ci">Id. de aplicación (cliente)</label><input id="ci" value="${esc(S.clientId)}" autocomplete="off">
+   <label for="ti">Id. de directorio (inquilino)</label><input id="ti" value="${esc(S.tenantId)}" autocomplete="off">
+   <div class="bar">${S.cuenta?`<span class="ok">Sesión iniciada como <b>${esc(S.cuenta.username)}</b></span><button data-a="salir">Cambiar de cuenta</button>`:'<button class="pri" data-a="entrar">Entrar con Microsoft</button>'}</div></div>`;
+  let h=paso1;
+  if(S.cuenta){
+    h+=`<div class="p"><h2><span class="n">2</span>Elige el Excel y la carpeta de fotos</h2>
+    <p class="mut">Busca en tu OneDrive el archivo <b>Base_Proyectos.xlsx</b> y la carpeta <b>Evidencias de obra</b>.</p>
+    <div class="bar"><button data-a="buscar" ${S.busy?'disabled':''}>Buscar en mi OneDrive</button></div>
+    ${S.libros.length?`<label>Excel</label>${S.libros.map((x,i)=>`<button class="op" style="width:100%" data-a="libro" data-i="${i}" aria-pressed="${S.libro&&S.libro.id===x.id}"><span><b>${esc(x.name)}</b><br><span class="mut">${esc(x.ruta)}</span></span><span>${S.libro&&S.libro.id===x.id?'Elegido':'Elegir'}</span></button>`).join('')}`:''}
+    ${S.carpetas.length?`<label>Carpeta de fotos</label>${S.carpetas.map((x,i)=>`<button class="op" style="width:100%" data-a="carpeta" data-i="${i}" aria-pressed="${S.carpeta&&S.carpeta.id===x.id}"><span><b>${esc(x.name)}</b><br><span class="mut">${esc(x.ruta)}</span></span><span>${S.carpeta&&S.carpeta.id===x.id?'Elegida':'Elegir'}</span></button>`).join('')}`:''}
+    ${S.tablas?(S.tablas.faltan.length?`<div class="er">Al Excel le faltan estas tablas: ${S.tablas.faltan.join(', ')}. Usa la plantilla Base_Proyectos.xlsx sin cambiarle los nombres de las tablas.</div>`:'<div class="ok">El Excel tiene las 10 tablas que necesita la app.</div>'):''}
+    </div>`;
+    if(S.libro&&S.carpeta&&S.tablas&&!S.tablas.faltan.length){
+      const txt=`window.SODIA_CONFIG = {\n  clientId: '${S.clientId}',\n  tenantId: '${S.tenantId}',\n  driveId: '${S.libro.driveId}',\n  workbookId: '${S.libro.id}',\n  fotosId: '${S.carpeta.id}'\n};\n`;
+      h+=`<div class="p"><h2><span class="n">3</span>Pega esto en <code>app/config.js</code></h2>
+      <p class="mut">En GitHub: abre <code>app/config.js</code> → lápiz (Editar) → borra todo → pega → <b>Commit changes</b>. En 1–2 minutos la app queda conectada.</p>
+      <pre id="txt">${esc(txt)}</pre><div class="bar"><button class="pri" data-a="copiar">Copiar</button><button data-a="bajar">Descargar config.js</button></div></div>`;
+      S.txt=txt;
+    }
+  }
+  if(S.busy) h+=`<p class="mut">${esc(S.busy)}</p>`; if(S.err) h+=`<div class="er">${esc(S.err)}</div>`;
+  $('#raiz').innerHTML=h;
+}
+async function msalListo(){ if(!S.clientId||!S.tenantId) return;
+  if(!window.msal) await cargar('vendor/msal-browser.min.js');
+  M=new msal.PublicClientApplication({auth:{clientId:S.clientId,authority:'https://login.microsoftonline.com/'+S.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'sessionStorage'}});
+  await M.initialize(); const r=await M.handleRedirectPromise(); const a=(r&&r.account)||M.getAllAccounts()[0]; if(a){ M.setActiveAccount(a); S.cuenta=a; } }
+const ruta=x=>((x.parentReference&&x.parentReference.path)||'').replace(/^\/drive\/root:?/,'Mi OneDrive')||'Mi OneDrive';
+const ACC={
+  entrar:async()=>{ S.clientId=$('#ci').value.trim(); S.tenantId=$('#ti').value.trim(); S.err='';
+    if(!/^[0-9a-f-]{36}$/i.test(S.clientId)||!/^[0-9a-f-]{36}$/i.test(S.tenantId)){ S.err='Los dos Id. tienen la forma 1a2b3c4d-…, 36 caracteres.'; return pintar(); }
+    sessionStorage.setItem('sodia-conf',JSON.stringify({clientId:S.clientId,tenantId:S.tenantId}));
+    try{ await msalListo(); await M.loginRedirect({scopes:SCOPES,prompt:'select_account'}); }catch(e){ S.err='No se pudo abrir el inicio de sesión: '+(e.errorMessage||e.message||e); pintar(); } },
+  salir:()=>M.logoutRedirect(),
+  buscar:async()=>{ S.busy='Buscando…'; S.err=''; pintar();
+    try{ const [a,b]=await Promise.all([g(`/me/drive/root/search(q='Base_Proyectos')?$top=25`),g(`/me/drive/root/search(q='Evidencias')?$top=25`)]);
+      S.libros=(a.value||[]).filter(x=>x.file&&/\.xlsx$/i.test(x.name)).map(x=>({id:x.id,name:x.name,driveId:x.parentReference.driveId,ruta:ruta(x)}));
+      S.carpetas=(b.value||[]).filter(x=>x.folder).map(x=>({id:x.id,name:x.name,driveId:x.parentReference.driveId,ruta:ruta(x)}));
+      if(!S.libros.length) S.err='No encontré ningún Base_Proyectos.xlsx en tu OneDrive. Súbelo primero (puede tardar un minuto en aparecer en la búsqueda).';
+      else if(!S.carpetas.length) S.err='No encontré la carpeta Evidencias de obra. Créala junto al Excel.';
+      if(S.libros.length===1) await ACC.libro({i:0},true); if(S.carpetas.length===1) S.carpeta=S.carpetas[0];
+    }catch(e){ S.err=e.message; } S.busy=''; pintar(); },
+  libro:async(d,quieto)=>{ S.libro=S.libros[+d.i]; S.tablas=null; S.busy='Revisando las tablas del Excel…'; if(!quieto) pintar();
+    try{ const j=await g(`/drives/${S.libro.driveId}/items/${S.libro.id}/workbook/tables?$select=name`); const n=new Set((j.value||[]).map(t=>t.name)); S.tablas={faltan:TABLAS.filter(t=>!n.has(t))}; }
+    catch(e){ S.err='No pude abrir el Excel: '+e.message; } S.busy=''; if(!quieto) pintar(); },
+  carpeta:d=>{ S.carpeta=S.carpetas[+d.i]; pintar(); },
+  copiar:()=>{ navigator.clipboard.writeText(S.txt).then(()=>{S.busy='Copiado.';pintar();setTimeout(()=>{S.busy='';pintar();},2000);}); },
+  bajar:()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([S.txt],{type:'text/javascript'})); a.download='config.js'; a.click(); }
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&ACC[b.dataset.a]){ e.preventDefault(); ACC[b.dataset.a](b.dataset); } });
+pintar(); msalListo().then(pintar).catch(e=>{ S.err='No cargó el inicio de sesión: '+(e.message||e); pintar(); });
+})();
+</script></body></html>

@@ -1,0 +1,12 @@
+{
+ "tProyectos":     {"hoja":"Proyectos","cols":["ID","Nombre","Cliente","Tipo","Tamaño","Sitio","Técnicos","Estado","Creado","Datos (no editar)"]},
+ "tRequerimientos":{"hoja":"Pedidos de material","cols":["ID","Proyecto","Estado","Pedido por","Creado","Urgente","Ítems","Nota","Datos (no editar)"]},
+ "tVisitas":       {"hoja":"Visitas","cols":["ID","Proyecto","Técnico","Fecha","Avance %","Nota","Fotos","Datos (no editar)"]},
+ "tCierres":       {"hoja":"Cierres","cols":["ID","Proyecto","Técnico","Fecha","Estado","Recibe","Datos (no editar)"]},
+ "tNuevos":        {"hoja":"Ítems nuevos","cols":["ID","Nombre","Unidad","Pedido por","Proyecto","Estado","Datos (no editar)"]},
+ "tCatalogo":      {"hoja":"Catálogo","cols":["Código","Material","Unidad","Categoría","Precio","Estado"]},
+ "tKits":          {"hoja":"Kits","cols":["Tipo","Código","Cant. fija","Cant. por unidad","Desde","Hasta","Se suele olvidar"]},
+ "tTipos":         {"hoja":"Tipos de trabajo","cols":["Código","Tipo de trabajo","Unidad","Tamaño típico"]},
+ "tTecnicos":      {"hoja":"Técnicos","cols":["Código","Nombre","Zona","Celular","Correo","Activo"]},
+ "tHistorial":     {"hoja":"Historial","cols":["Obra","Nombre","Cliente","Tipo","Tamaño","Mes","Código","Material","Cantidad","Pedido adicional"]}
+}

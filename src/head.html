@@ -16,10 +16,10 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#11151a);--surf:light-dark(#f3f6f1,#1a2027);--surf2:light-dark(#e9eee6,#222a32);
 --ink:light-dark(#1F242C,#e8ecf0);--mut:light-dark(#5b6168,#a3adb7);--line:light-dark(#dbe2d6,#2d3640);
---g:#3D8E2A;--g2:light-dark(#57B33E,#71c855);--gs:light-dark(#e6f3df,#1c3220);--gi:light-dark(#2c6b1d,#8fd774);
+--g:#2F7A22;--gb:#57B33E;--g2:light-dark(#57B33E,#71c855);--gs:light-dark(#e6f3df,#1c3220);--gi:light-dark(#2c6b1d,#8fd774);
 --b:light-dark(#11539C,#74aef0);--bs:light-dark(#e4edf8,#172638);
 --r:light-dark(#c4291c,#ff7f73);--rs:light-dark(#fbe7e4,#3a1d1b);
---a:light-dark(#a35f00,#ffbb57);--as:light-dark(#fdf0d9,#352812);
+--a:light-dark(#8a4f00,#ffbb57);--as:light-dark(#fdf0d9,#352812);
 --dark:#1F242C}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -48,8 +48,8 @@ main{padding:20px max(16px,3vw) 60px}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:500}
 .btn:hover{background:var(--surf)}
 .btn.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
-.btn.pri:hover{background:#357d24}
-.btn.blue{background:var(--b);border-color:var(--b);color:#fff}
+.btn.pri:hover{background:#276a1c}
+.btn.blue{background:#11539C;border-color:#11539C;color:#fff}
 .btn.warn{color:var(--r);border-color:color-mix(in srgb,var(--r) 40%,var(--line))}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -176,11 +176,125 @@ td input[type=number]{width:84px;min-height:36px;padding:4px 6px;text-align:righ
 .chips button[aria-pressed=true]{background:var(--b);color:#fff;border-color:var(--b)}
 .inline{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .inline .fld{flex:1 1 160px;margin:0}
+
+/* ===== App real (versiones separadas) ===== */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.app .note{display:none}
+body.app main{padding:0}
+body.app-campo{background:var(--surf);font-size:17px}
+body.app.app-campo .top{display:none}
+body.app-campo .note{display:none}
+body.app-campo main{padding:0}
+body.app-campo:not(.app) .cshell{min-height:calc(100svh - 70px)}
+body.app-campo:not(.app) .ch{top:0}
+.cshell{background:var(--bg);display:flex;flex-direction:column}
+body.app-campo .cshell{max-width:720px;margin:0 auto;min-height:100svh;box-shadow:0 0 0 1px var(--line)}
+.ch{background:var(--g);color:#fff;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top,0px))}
+body.app-campo .ch{position:sticky;top:0;z-index:6}
+.chr{display:flex;align-items:center;gap:8px;min-height:48px}
+.ch h1{font-family:Teko,Rubik,sans-serif;font-weight:600;font-size:30px;line-height:1;flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:4px}
+.ch .lg{background:#fff;border-radius:8px;padding:3px 6px;display:flex}.ch .lg img{height:28px;display:block}
+.ib{border:0;background:#ffffff26;color:#fff;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font-size:16px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib svg{width:22px;height:22px}
+.net{font-size:13px;font-weight:600;border-radius:99px;padding:5px 10px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:#ffffff26}
+.net.off{background:#fff;color:var(--r)}
+.cb{flex:1;padding:16px 16px 24px}
+body.app-campo .cb{padding-bottom:110px}
+.phone .cb{overflow:auto;max-height:620px}
+.cn,.cact{background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:6}
+body.app-campo .cn,body.app-campo .cact{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(720px,100%)}
+.phone .cn,.phone .cact{position:sticky;bottom:0}
+.cn button{flex:1;border:0;background:transparent;border-radius:12px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:500;color:var(--mut);cursor:pointer;position:relative}
+.cn button svg{width:24px;height:24px}
+.cn button[aria-current=page]{color:var(--g);background:var(--gs)}
+.cn .bd{position:absolute;top:4px;left:calc(50% + 6px);background:var(--r);color:#fff;border-radius:99px;font-size:12px;min-width:20px;padding:1px 6px}
+.cact .btn{min-height:52px;font-size:17px}.cact .btn.pri{flex:2}.cact .btn:not(.pri){flex:1}
+.hola{font-size:15px;color:var(--mut);margin:0 0 10px}
+.titulo{font-family:Teko,Rubik,sans-serif;font-size:32px;font-weight:600;line-height:1.05;margin:2px 0 4px}
+body.app-campo .tag{font-size:13px}
+body.app-campo .stl{font-size:13px}
+body.app-campo .small{font-size:15px}
+.rh{display:flex;justify-content:space-between;gap:6px 10px;align-items:flex-start;flex-wrap:wrap}
+.rh .tag{white-space:normal}
+.rrow .small{white-space:nowrap}
+.two-btn{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.two-btn .btn{min-height:52px}
+.req summary{min-height:44px;display:flex;align-items:center}
+.kit{grid-template-columns:minmax(0,1fr) 76px 40px 44px;padding:6px 0}
+.kl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.kl input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--g)}
+.kit .x{width:44px;height:44px;font-size:22px}
+.kit.off .kl .nm{color:var(--mut);text-decoration:line-through}
+.fotobtns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.fb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:17px;cursor:pointer;position:relative}
+.fb svg{width:24px;height:24px}
+.thumbs img{width:104px;height:78px}
+.thumbs button{width:32px;height:32px;top:4px;right:4px}
+.faltas{border-radius:12px;padding:12px 14px;margin:16px 0 4px;background:var(--surf);border:1px solid var(--line);font-size:15px}
+.faltas ul{margin:6px 0 0;padding-left:20px}
+.faltas.r{background:var(--rs);border-color:var(--r)}
+.faltas.ok{background:var(--gs);border-color:var(--g);color:var(--gi)}
+.sigw{position:relative}
+.sigw .sigh{position:absolute;inset:0;display:grid;place-items:center;color:#8a8f96;font-size:16px;pointer-events:none}
+.sigw.on .sigh{display:none}
+.chk{min-height:44px}
+.task{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.task.r{border-color:var(--r)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 76px auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.login{max-width:420px;margin:0 auto;padding:24px 4px}
+.login .marca{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 22px;text-align:center}
+.login .marca img{height:56px}
+.estado{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+body.app-campo .toast{left:12px;right:12px;transform:none;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* Oficina como app */
+body.app-oficina .top{padding:8px max(16px,3vw)}
+body.app-oficina .top h1{font-size:26px}
+body.app-oficina main{padding:16px max(16px,3vw) 60px}
+.hstat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:#c9d1d8}
+.hstat .ib{min-height:40px}
+.accbar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:12px -16px -16px;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-radius:0 0 14px 14px;z-index:3}
+.accbar .tot{font-size:15px}
+.chg{font-size:12px;font-weight:600;color:var(--b);white-space:nowrap}
+.col h3{margin:0 0 8px;font-size:14px;font-family:Rubik,sans-serif;font-weight:600;display:flex;justify-content:space-between}
+.sug{flex-wrap:wrap}
+h3.h4,.panel h3.h4,.ia h3.h4{font-family:Rubik,sans-serif;font-size:15px;font-weight:600;margin:0;line-height:1.4;letter-spacing:0}
+.firma img{max-width:240px;width:100%;background:#fff;border-radius:8px;margin-top:6px;border:1px solid var(--line);display:block}
+.hstat .dot{display:inline-block;vertical-align:middle}
+.photos img[data-gid],.thumbs img[data-gid]{min-height:60px}
+@media (max-width:760px){.rail{flex-wrap:wrap;overflow:visible}
+ table.itab thead{display:none}table.itab,table.itab tbody{display:block}
+ table.itab tr{display:grid;grid-template-columns:96px auto minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+ table.itab td.num{text-align:right}table.itab td input{width:100%}
+ table.itab td{border:0;padding:0}table.itab td.nm{grid-column:1 / -1;font-weight:500}
+ table.itab td.pr{display:none}table.itab tr.tot{grid-template-columns:minmax(0,1fr) auto}}
 @media (max-width:980px){.split{grid-template-columns:minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.campo{grid-template-columns:minmax(0,1fr)}.explain{order:2}.phone{border-width:0;border-radius:0;box-shadow:none;min-height:0;margin:-20px calc(-1*max(16px,3vw)) 0}.ph-b{max-height:none}
 .ofi{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;position:static}.rail button{flex:none}.top h1{font-size:26px}}
 @media (max-width:520px){.cols{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.hrow{grid-template-columns:96px minmax(0,1fr) 34px}.acts3 .big{font-size:13px}}
 @media (prefers-reduced-motion:no-preference){.card,.job,.btn{transition:background .15s,border-color .15s}}
+
+/* ===== Campo responsive: celular = menú abajo; computador = menú a la izquierda y todo el ancho ===== */
+.jobs{display:grid;gap:12px}.jobs .job{margin:0}
+.obra-cols{display:grid;gap:0 32px}
+@media (max-width:899px){ .cshell.con-barra .cn{display:none} }
+@media (min-width:900px){
+ body.app-campo{font-size:16px}
+ body.app-campo .cshell{max-width:none;margin:0;box-shadow:none;display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"h h" "n c" "n a"}
+ body.app-campo .ch{grid-area:h;z-index:7;padding-left:max(20px,2vw);padding-right:max(20px,2vw)}
+ body.app-campo .cb{grid-area:c;padding:28px max(24px,3vw) 40px}
+ body.app-campo .cn{grid-area:n;position:relative;align-self:stretch;height:auto;z-index:1;transform:none;left:auto;width:auto;flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:18px 12px;background:var(--surf)}
+ body.app-campo .cn button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:16px}
+ body.app-campo .cn .bd{position:static;margin-left:auto}
+ body.app-campo .cact{grid-area:a;position:sticky;bottom:0;transform:none;left:auto;width:auto;justify-content:flex-end;padding:12px max(24px,3vw)}
+ body.app-campo .cact .btn{flex:none!important;min-width:170px}
+ body.app-campo .cb-form,body.app-campo .cb-visita,body.app-campo .cb-cierre,body.app-campo .cb-recibir{max-width:980px}
+ body.app-campo .jobs{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+ body.app-campo .acts3{max-width:720px}
+ body.app-campo .toast{left:auto;right:24px;bottom:24px;max-width:440px}
+ body.app-campo .titulo{font-size:40px}
+ body.app-campo .login{padding-top:40px}
+}
+@media (min-width:1200px){ body.app-campo .obra-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -192,6 +306,6 @@ td input[type=number]{width:84px;min-height:36px;padding:4px 6px;text-align:righ
     <button data-a="vista" data-v="oficina" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Oficina</button>
   </nav>
 </header>
-<div class="note" id="note"><span class="pill"><i class="dot wait"></i>Conectando con la base…</span></div>
+<aside class="note" id="note"><span class="pill"><i class="dot wait"></i>Conectando con la base…</span></aside>
 <main id="app"><div class="empty">Cargando el prototipo…</div></main>
 <div id="toast"></div>

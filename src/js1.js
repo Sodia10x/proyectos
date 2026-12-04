@@ -4,7 +4,8 @@ const FIJA=/*FIJA*/null; // 'campo' | 'oficina' en las versiones separadas
 const BASE=/*BASE*/null;
 const SEED=/*SEED*/null;
 const SEED_REF=Date.parse('2026-12-01T19:00:00Z');
-document.getElementById('logo').src=/*LOGO*/'';
+const LOGO_SRC=/*LOGO*/'';
+{ const lg=document.getElementById('logo'); if(lg) lg.src=LOGO_SRC; }
 const DRIVE={srv:'Google Drive',root:'1brtZGPXcnGxO4TNLJZVDALAb2kvl2fT7',evid:'1XvNGkuhYXnJjxdBxyMpFO1gvLqBLTLz7',rep:'1d-RcuVZrbELIeylGlZFI9ymO4JgSg6TV',sheet:'1fH8MvSzkOP_MxiGJ_KLqBkEL_6FC3V6fs1Q0CsTOp1k'};
 const URLS={folder:'https://drive.google.com/drive/folders/'+DRIVE.root,sheet:'https://docs.google.com/spreadsheets/d/'+DRIVE.sheet+'/edit',evid:'https://drive.google.com/drive/folders/'+DRIVE.evid,rep:'https://drive.google.com/drive/folders/'+DRIVE.rep};
 const GRUPO={E01:'tablero',E02:'tablero',U01:'ups',U02:'ups'};
@@ -168,10 +169,10 @@ function parecidos(nombre){ const k=llave(nombre), A=new Set(norm(nombre).split(
 const reqsDe=(pid,src)=>all('reqs',src).filter(r=>r.proyecto===pid).sort((a,b)=>a.creado<b.creado?-1:1);
 const visitasDe=(pid,src)=>all('visitas',src).filter(v=>v.proyecto===pid).sort((a,b)=>a.fecha<b.fecha?1:-1);
 const desde=r=>(r.hist&&r.hist.length?r.hist[r.hist.length-1].f:r.creado);
-const paso=r=>({por_aprobar:0,devuelto:0,aprobado:(r.cots||[]).length>=2?2:1,despachado:3,recibido:4})[r.estado]??0;
+const paso=r=>({por_aprobar:0,devuelto:0,aprobado:(r.cots||[]).length>=2?2:1,despachado:3,incompleto:3,recibido:4})[r.estado]??0;
 function ventana(r){ if(r.estado!=='por_aprobar')return null; const fin=Date.parse(r.creado)+HORA; return Date.now()<fin?fin:null; }
 function estadoReq(r){ const n=(r.cots||[]).length;
-  return ({por_aprobar:['Esperando aprobación del ingeniero','b'],devuelto:['Devuelto: hay que corregirlo','r'],aprobado:[n>=2?'Aprobado · listo para comprar':`Aprobado · cotizando (${n} de 2)`,'g'],despachado:['Despachado · en camino','a'],recibido:['Recibido en obra','']})[r.estado]||[r.estado,'']; }
+  return ({por_aprobar:['Esperando aprobación del ingeniero','b'],devuelto:['Devuelto: hay que corregirlo','r'],aprobado:[n>=2?'Aprobado · listo para comprar':`Aprobado · cotizando (${n} de 2)`,'g'],despachado:['Despachado · en camino','a'],incompleto:['Faltó material · almacén lo completa','r'],recibido:['Recibido en obra','']})[r.estado]||[r.estado,'']; }
 function semaforo(p){
   if(p.estado==='cerrado')return {c:'',t:'Cerrada'}; if(p.estado==='entregado')return {c:'a',t:'Cierre por revisar'};
   const v=visitasDe(p.id,'srv')[0], rs=reqsDe(p.id,'srv').filter(r=>r.estado!=='recibido');
@@ -188,10 +189,10 @@ function siguiente(p){ // qué le toca al técnico
   if(rs.some(r=>r.estado==='devuelto'))return ['Corrige el requerimiento devuelto','r'];
   if(!rs.length)return ['Haz la visita y pide el material',''];
   if(rs.some(r=>r.estado==='por_aprobar'))return ['Esperando aprobación del ingeniero','a'];
-  if(rs.some(r=>r.estado==='aprobado'))return ['Almacén está comprando el material','a'];
+  if(rs.some(r=>r.estado==='aprobado'||r.estado==='incompleto'))return ['Almacén está comprando el material','a'];
   return ['Reporta avance o cierra la obra',''];
 }
 function nextId(col,pref,pad){ let m=0; Object.keys(get(col)).forEach(id=>{const r=/(\d+)$/.exec(id);if(r&&id.startsWith(pref))m=Math.max(m,+r[1]);}); return pref+String(m+1).padStart(pad,'0'); }
 const hist=(txt,quien)=>({f:nowISO(),quien,txt});
-function aviso(txt,wa){ UI.aviso={txt,wa}; clearTimeout(aviso.t); aviso.t=setTimeout(()=>{UI.aviso=null;pintarToast();},9000); pintarToast(); }
-function pintarToast(){ const a=UI.aviso; $('#toast').innerHTML=a?`<div class="toast" role="status"><span>${esc(a.txt)}</span>${a.wa?`<a href="https://wa.me/?text=${encodeURIComponent(a.wa)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`:''}<button data-a="aviso-x" aria-label="Cerrar">×</button></div>`:''; }
+function aviso(txt,wa,undo){ UI.aviso={txt,wa,undo}; clearTimeout(aviso.t); aviso.t=setTimeout(()=>{UI.aviso=null;pintarToast();},undo?10000:9000); pintarToast(); }
+function pintarToast(){ const a=UI.aviso, t=$('#toast'); if(!t) return; t.innerHTML=a?`<div class="toast" role="status"><span>${esc(a.txt)}</span>${a.undo?'<button class="btn sm" data-a="undo">Deshacer</button>':''}${a.wa?`<a href="https://wa.me/?text=${encodeURIComponent(a.wa)}" target="_blank" rel="noopener">Avisar por WhatsApp</a>`:''}<button data-a="aviso-x" aria-label="Cerrar">×</button></div>`:''; }
