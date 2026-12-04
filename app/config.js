@@ -1,10 +1,7 @@
-/* Conexión de SODIA con Microsoft 365 (OneDrive + Excel).
-   Vacío = la app funciona como MUESTRA con datos de ejemplo (no guarda nada).
-   Para conectarla: abre configurar.html, sigue los pasos y pega aquí lo que te entregue. */
 window.SODIA_CONFIG = {
-  clientId: '',    // Id. de aplicación (cliente) del registro en Azure / Entra ID
-  tenantId: '',    // Id. de directorio (inquilino) de la cuenta dueña del OneDrive
-  driveId: '',     // lo entrega configurar.html
-  workbookId: '',  // lo entrega configurar.html (Base_Proyectos.xlsx)
-  fotosId: ''      // lo entrega configurar.html (carpeta Evidencias de obra)
+  clientId: 'd107e7a9-5c55-44ea-8e99-551f660f4d52',
+  tenantId: 'deb2ebb4-28c0-41dc-b33d-38fbb065522b',
+  driveId: 'b!HcjdsBvJjEOfpbCjCapGJei9hQuqWZNMkOLNwOZPD-0m3TVnRBIbR4SFBSj-T07K',
+  workbookId: '01IC2U3PHTOMYX6TIQA5G2QNG45CRHXGOX',
+  fotosId: '01IC2U3PG2HPOSMEPBKVGZ7F6CEJO7VWFL'
 };
