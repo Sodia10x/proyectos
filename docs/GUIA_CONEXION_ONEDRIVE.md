@@ -28,19 +28,21 @@
 
 > No se crea ningún secreto ni certificado: la app es de página única y usa el inicio de sesión de Microsoft (PKCE).
 
-## Paso 2 · Preparar la carpeta en tu OneDrive · 5 min
+## Paso 2 · La carpeta en OneDrive · ya está hecho
 
-1. En OneDrive crea la carpeta **`SODIA Proyectos (pruebas)`**.
-2. Sube a esa carpeta el archivo **`datos/Base_Proyectos.xlsx`** de esta carpeta del proyecto.
-   - El Excel ya trae las 10 tablas, el catálogo de 304 referencias, los kits, los tipos de trabajo, los 4 técnicos de ejemplo y el historial.
-   - **No le cambies el nombre a las tablas ni a los encabezados.**
-3. Dentro de esa carpeta crea la subcarpeta **`Evidencias de obra`**. Ahí caen las fotos y firmas.
+En tu OneDrive (10X Consultores), la carpeta **`SODIA - Pruebas`** ya tiene todo lo que necesita la app:
+
+- **`SODIA_BaseDatos.xlsx`**: la base de datos. Son 26 tablas, una por hoja, con el mismo nombre y las mismas columnas que `Modelo de datos/schema.sql`. Trae el catálogo (304 referencias), los kits, los tipos de trabajo, los 4 técnicos, el historial y 8 proyectos de ejemplo.
+- **`Evidencias de obra/`**: aquí caen las fotos y las firmas. Ya trae las fotos de ejemplo.
+- **`Modelo de datos/`**: `schema.sql`, `seed.sql` y `MODELO_DATOS.md`, con el diccionario y el diagrama, para cuando se pase a SQL.
+
+No cambies los nombres de las hojas, las tablas o las columnas. Los encabezados tienen colores: **dorado** es la llave, **azul** es una referencia a otra tabla y **verde** es un dato.
 
 ## Paso 3 · Sacar los datos de conexión · 5 min
 
 1. Abre `https://sodia10x.github.io/proyectos/configurar.html`.
 2. Pega el Id. de aplicación y el Id. de inquilino → **Entrar con Microsoft**.
-3. **Buscar en mi OneDrive** → elige **Base_Proyectos.xlsx** y la carpeta **Evidencias de obra**. La página revisa que estén las 10 tablas.
+3. **Buscar en mi OneDrive** → elige **SODIA_BaseDatos.xlsx** y la carpeta **Evidencias de obra**. La página revisa que estén las 26 tablas.
 4. Copia el bloque que aparece al final.
 
 ## Paso 4 · Pegarlo en GitHub · 3 min
@@ -49,7 +51,7 @@
 2. Borra todo, pega el bloque y haz clic en **Commit changes**.
 3. Espera 1–2 minutos a que termine la acción (pestaña **Actions** en verde).
 4. Prueba:
-   - Abre `oficina.html` → **Entrar con Microsoft** → como el Excel está vacío te ofrece **Cargar datos de ejemplo**. Si lo usas, quedan 8 proyectos de muestra en el Excel; luego puedes borrar esas filas.
+   - Abre `oficina.html` → **Entrar con Microsoft**. Debes ver los proyectos de ejemplo del Excel.
    - Abre `campo.html` en tu celular → entra → elige un técnico de la lista (se recuerda).
 
 ## Paso 5 · Invitar al equipo de SODIA · 10 min
@@ -57,8 +59,8 @@
 Por cada persona de SODIA que vaya a probar:
 
 1. **Entra ID → Usuarios → Nuevo usuario → Invitar usuario externo** → su correo (por ejemplo `jacobo@…`). No necesita licencia de 10X.
-2. En OneDrive, comparte la carpeta **SODIA Proyectos (pruebas)** con ese correo, con permiso **Puede editar**.
-3. Si es técnico, escribe su correo en la hoja **Técnicos** del Excel (columna *Correo*), en la fila del técnico que le corresponde. Así la app lo reconoce sola al entrar.
+2. En OneDrive, comparte la carpeta **SODIA - Pruebas** con ese correo, con permiso **Puede editar**.
+3. Si es técnico, escribe su correo en la hoja **tecnicos** del Excel (columna *correo*). Así la app lo reconoce sola al entrar. Si es de oficina, agrégalo en la hoja **usuarios** con su rol.
 4. Mándale los enlaces:
    - Técnicos: `https://sodia10x.github.io/proyectos/campo.html`, y que en el celular elija *Agregar a pantalla de inicio*.
    - Oficina: `https://sodia10x.github.io/proyectos/oficina.html`.
@@ -73,10 +75,11 @@ Por cada persona de SODIA que vaya a probar:
 
 | Qué | Dónde queda |
 |---|---|
-| Proyectos, pedidos de material, visitas, cierres, ítems nuevos | Hojas del Excel. Cada fila es un registro. Las columnas se pueden leer y filtrar; **"Datos (no editar)"** guarda el registro completo. |
-| Catálogo, kits, tipos de trabajo, técnicos, historial | Hojas del Excel que SODIA edita a mano. La app las recarga cada 10 minutos o con el botón **Actualizar**. |
-| Fotos de visitas y cierres, firmas | Archivos en *Evidencias de obra*, con nombres como `P-2026-021_V-0106_foto1.jpg`. |
-| Sin señal | Campo guarda en el celular y envía solo cuando vuelve la conexión. La app abre sin señal si ya se abrió antes. |
+| Proyectos, pedidos, ítems de cada pedido, cotizaciones, despachos, recepciones y faltantes, visitas, cierres, chequeo, breakers e ítems nuevos | Una tabla por cada cosa, relacionadas por códigos (ver `MODELO_DATOS.md`). Ejemplo: el pedido R-2026-0061 está en *requerimientos*, y sus materiales en *requerimiento_items*, con lo pedido y lo aprobado. |
+| Catálogo, kits, tipos de trabajo, técnicos, usuarios, proveedores, chequeo, historial | Tablas que SODIA edita a mano. La app las recarga cada 10 minutos o con **Actualizar**. |
+| Bitácora | La tabla *eventos* registra quién hizo qué y cuándo. No se edita. |
+| Fotos de visitas y cierres, firmas | Archivos en *Evidencias de obra*. La tabla *evidencias* guarda el nombre de cada archivo. |
+| Sin señal | Campo guarda en el celular y envía solo cuando vuelve la conexión. |
 | Actualización entre personas | Cada 30 segundos, y al volver a la pestaña. |
 
 ## Límites conocidos del piloto (aceptables para pruebas)
@@ -89,6 +92,6 @@ Por cada persona de SODIA que vaya a probar:
 ## Migración a SODIA (cuando aprueben)
 
 1. SODIA hace los pasos 1 y 2 en su Microsoft 365. Su administrador registra la app en su inquilino.
-2. Se copia el Excel con los datos de las pruebas, o uno limpio.
+2. Se copia el Excel con los datos de las pruebas, o se carga directo en una base SQL con `schema.sql`. Cada hoja es una tabla con las mismas columnas.
 3. Se corre `configurar.html` con los Id. de SODIA y se reemplaza `app/config.js`.
 4. Se agregan las URI de redirección si cambia la dirección, por ejemplo con un dominio propio.

@@ -19,9 +19,10 @@ app/        lo que se publica (lo arma y publica .github/workflows/pages.yml):
 src/        código: head.html (estilos), js1.js (datos y reglas), jsG.js (OneDrive / Excel vía Microsoft Graph),
             js2.js (Campo), js3.js (Oficina), js4.js (acciones y arranque), landing.html, pwa/ (configurar, sw, íconos),
             vendor/, build.py
-datos/      Base_Proyectos.xlsx (la base para OneDrive: 10 tablas), tablas.json (nombres de tablas y columnas),
-            base.json, seed.json, SODIA_Base_Proyectos.xlsx (versión Google Sheets del prototipo), generadores/
-docs/       GUIA_CONEXION_ONEDRIVE.md (paso a paso), AUDITORIA_UX_UI.md, PLAN_DESPLIEGUE_GITHUB_ONEDRIVE.md
+datos/      SODIA_BaseDatos.xlsx (la base para OneDrive: 26 tablas = sql/schema.sql), sql/ (schema.sql, seed.sql),
+            ejemplo_evidencias/ (fotos de ejemplo), base.json, seed.json, generadores/modelo_datos.py (genera todo lo anterior),
+            SODIA_Base_Proyectos.xlsx (versión Google Sheets del prototipo)
+docs/       MODELO_DATOS.md (diccionario y diagrama), GUIA_CONEXION_ONEDRIVE.md (paso a paso), AUDITORIA_UX_UI.md, PLAN_DESPLIEGUE_GITHUB_ONEDRIVE.md
 ```
 
 ## Cómo armar las páginas
@@ -30,7 +31,7 @@ docs/       GUIA_CONEXION_ONEDRIVE.md (paso a paso), AUDITORIA_UX_UI.md, PLAN_DE
 python src/build.py
 ```
 
-Lee `src/` y `datos/` y escribe `app/` (no pisa `app/config.js` si ya existe). La plantilla de OneDrive: `cd datos && python generadores/plantilla_onedrive.py`. Para regenerar los datos de ejemplo: `cd datos && python generadores/gen.py && python generadores/seed.py && python generadores/xlsx.py` (requiere `openpyxl` y `Pillow`).
+Lee `src/` y `datos/` y escribe `app/` (no pisa `app/config.js` si ya existe). El modelo de datos (SQL + Excel + diccionario): `cd datos && python generadores/modelo_datos.py`. Para regenerar los datos de ejemplo: `cd datos && python generadores/gen.py && python generadores/seed.py && python generadores/xlsx.py` (requiere `openpyxl` y `Pillow`).
 
 ## Cómo probar
 
@@ -46,5 +47,6 @@ Lee `src/` y `datos/` y escribe `app/` (no pisa `app/config.js` si ya existe). L
 
 - Campo rehecho como app web real: pantalla completa, menú inferior (Obras / Nuevo / Pendientes), barra fija con Cancelar y Enviar, lista "Falta para enviar", botones grandes de foto, "Recibí todo" con Deshacer y "Falta algo" (recepción parcial → almacén despacha lo que faltó). Instalable en el celular y abre sin señal.
 - Oficina: barra fija de Aprobar/Devolver con el total, marcas de lo que cambió el ingeniero, tablas que se leen bien en el celular.
+- Modelo de datos relacional de 26 tablas: `datos/sql/schema.sql` (probado en PostgreSQL 16 con los datos de ejemplo) y el mismo modelo en `SODIA_BaseDatos.xlsx`, que ya está en OneDrive (carpeta *SODIA - Pruebas*). La app lee y escribe en esas tablas.
 - Conexión con OneDrive lista (inicio de sesión Microsoft, Excel con tablas, fotos a la carpeta, cola sin señal). Falta: registro en Azure y config.js (guía en docs/).
 - Pendiente: piloto con el equipo de SODIA y migración a su Microsoft 365.
